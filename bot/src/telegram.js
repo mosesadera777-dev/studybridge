@@ -90,7 +90,9 @@ export class Tg {
     });
   }
 
-  async sendAudio(chatId, bytes, { title, caption } = {}) {
+  /** @param {any} chatId @param {ArrayBuffer} bytes @param {{title?: string, caption?: string}} [meta] */
+  async sendAudio(chatId, bytes, meta = {}) {
+    const { title, caption } = meta;
     const f = new FormData();
     f.set("chat_id", String(chatId));
     if (title) f.set("title", title.slice(0, 60));

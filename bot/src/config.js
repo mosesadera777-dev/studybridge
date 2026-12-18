@@ -53,3 +53,34 @@ export function langDefaults(from) {
   const native = isLang(lc) ? lc : "en";
   return { native_lang: native, target_lang: native === "ru" ? "en" : "ru" };
 }
+
+// Abuse protection (per Telegram user / per IP). Bind RATE_LIMITER in wrangler.toml for a global limit.
+export const RATE = {
+  updatesPerMinute: 30,   // messages + button presses from one Telegram user
+  lookupsPerMinute: 10,   // /papers, /wiki, /book
+  apiPerMinute: 20,       // Mini App sign-in / link calls from one IP
+};
+
+// The bot's command menu. scripts/telegram-setup.mjs sends this list to Telegram (setMyCommands).
+export const COMMANDS = [
+  ["start", "Start and open StudyBridge"],
+  ["help", "What I can do"],
+  ["translate", "Translate a lecture"],
+  ["math", "Solve a maths problem step by step"],
+  ["write", "Paraphrase, grammar, summarize, humanize"],
+  ["quiz", "Quick quiz from your last material"],
+  ["oral", "Oral defense practice (Pro)"],
+  ["papers", "Find academic papers (OpenAlex)"],
+  ["wiki", "Quick Wikipedia summary of a topic"],
+  ["book", "Find textbooks (Open Library)"],
+  ["save", "Save my last answer to StudyBridge notes"],
+  ["deadlines", "My upcoming exams and deadlines"],
+  ["alerts", "Turn daily deadline reminders on or off"],
+  ["link", "Connect your StudyBridge web account"],
+  ["language", "Choose your languages"],
+  ["plan", "See your plan"],
+  ["upgrade", "Pro Student Plan and Exam Cram Pass"],
+  ["cancel", "Cancel what I am waiting for"],
+  ["paysupport", "Payment help"],
+  ["terms", "Terms, privacy and refunds"],
+];

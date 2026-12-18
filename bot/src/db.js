@@ -15,7 +15,7 @@ export function isoWeek(d = new Date()) {
   const day = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - day);
   const y = t.getUTCFullYear();
-  const week = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+  const week = Math.ceil(((t.getTime() - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
   return `${y}-W${String(week).padStart(2, "0")}`;
 }
 
@@ -30,6 +30,7 @@ export function makeDb(env) {
     ...extra,
   });
 
+  /** @param {string} path @param {{method?: string, body?: any, prefer?: string, raw?: boolean}} [opts] */
   async function req(path, { method = "GET", body, prefer, raw } = {}) {
     const r = await fetch(base + path, {
       method,
@@ -54,10 +55,13 @@ export function makeDb(env) {
   const db = {
     // ---------- Telegram link rows ----------
     async getLink(telegramId) {
-      const rows = await req(`/rest/v1/telegram_links?telegram_id=eq.${telegramId}&select=*&limit=1`);
+      const id = Number(telegramId);
+      if (!Number.isSafeInteger(id)) throw new HttpError(400, "Bad Telegram id");
+      const rows = await req(`/rest/v1/telegram_links?telegram_id=eq.${id}&select=*&limit=1`);
       return rows && rows[0] ? rows[0] : null;
     },
     async saveLink(telegramId, patch) {
+      if (!Number.isSafeInteger(Number(telegramId))) throw new HttpError(400, "Bad Telegram id");
       const rows = await req(`/rest/v1/telegram_links?on_conflict=telegram_id`, {
         method: "POST",
         prefer: "resolution=merge-duplicates,return=representation",
@@ -151,6 +155,38 @@ export function makeDb(env) {
       await req(`/rest/v1/telegram_payments?charge_id=eq.${encodeURIComponent(chargeId)}`, { method: "PATCH", body: { status } });
     },
 
+    // ---------- Telegram -> web sync ----------
+    // Items saved in Telegram land in study_inbox; the website moves them into the user's notes on next load.
+    async saveToInbox(userId, item) {
+      if (!userId) throw new HttpError(400, "No StudyBridge account");
+      const row = {
+        user_id: userId,
+        kind: ["note", "paper", "book", "wiki"].includes(item.kind) ? item.kind : "note",
+        title: String(item.title || "Saved from Telegram").slice(0, 200),
+        body: String(item.body || "").slice(0, 20000),
+        url: item.url ? String(item.url).slice(0, 1000) : null,
+        source: "telegram",
+      };
+      await req(`/rest/v1/study_inbox`, { method: "POST", body: row, prefer: "return=minimal" });
+      return row;
+    },
+    // Exams and deadlines the user added on the website (stored in user_state.data.items).
+    async getDeadlines(userId) {
+      if (!userId) return [];
+      const rows = await req(`/rest/v1/user_state?user_id=eq.${encodeURIComponent(userId)}&select=items:data->items&limit=1`);
+      const items = rows && rows[0] && rows[0].items;
+      return Array.isArray(items) ? items : [];
+    },
+    async deadlinesFor(userIds) {
+      if (!userIds.length) return new Map();
+      const ids = userIds.map((x) => `"${String(x).replace(/"/g, "")}"`).join(",");
+      const rows = await req(`/rest/v1/user_state?user_id=in.(${encodeURIComponent(ids)})&select=user_id,items:data->items`);
+      return new Map((rows || []).map((r) => [r.user_id, Array.isArray(r.items) ? r.items : []]));
+    },
+    async alertRecipients(limit = 500) {
+      return (await req(`/rest/v1/telegram_links?alerts=eq.true&user_id=not.is.null&select=telegram_id,user_id,native_lang,last_alert_on&limit=${limit}`)) || [];
+    },
+
     // ---------- Web account sign-in and linking ----------
     async userFromToken(accessToken) {
       const r = await fetch(`${base}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${accessToken}` } });
@@ -186,6 +222,8 @@ export function makeDb(env) {
           });
           mergedPlan = best.plan;
         }
+        // things saved in Telegram before linking move to the web account
+        await req(`/rest/v1/study_inbox?user_id=eq.${encodeURIComponent(mine.user_id)}`, { method: "PATCH", body: { user_id: webUserId } }).catch((e) => console.error("inbox move failed", e && e.message));
         // the hidden Telegram-only account must give up user_id (it is unique)
         await req(`/rest/v1/telegram_links?telegram_id=eq.${telegramId}`, { method: "PATCH", body: { user_id: null } });
       }

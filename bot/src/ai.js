@@ -1,11 +1,58 @@
-// All AI calls live here. Default provider: Anthropic (Claude) via AI_API_KEY.
-// To use another provider, only change `complete()` below.
+// All AI calls live here. Pick a provider with AI_PROVIDER, or let the bot choose from the keys you set:
+//   anthropic  AI_API_KEY        (paid, best quality, reads PDFs directly)
+//   groq       GROQ_API_KEY      (generous FREE tier, very fast, OpenAI-compatible)
+//   gemini     GEMINI_API_KEY    (FREE tier from Google AI Studio, OpenAI-compatible)
+//   workers    the [ai] binding  (Cloudflare Workers AI, FREE daily allowance, no key)
+// To add another provider, only change this top section.
 
 import { LIMITS, langName } from "./config.js";
 
+const AI_TIMEOUT_MS = 90000;
+const signal = () => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(AI_TIMEOUT_MS) : undefined);
+
+export function pickProvider(env) {
+  const p = String(env.AI_PROVIDER || "").toLowerCase();
+  if (p) return p;
+  if (env.AI_API_KEY) return "anthropic";
+  if (env.GROQ_API_KEY) return "groq";
+  if (env.GEMINI_API_KEY) return "gemini";
+  if (env.AI) return "workers";
+  return "none";
+}
+
+// Anthropic-style content blocks -> OpenAI-style. PDFs are only read natively by Anthropic.
+function toOpenAi(content) {
+  let hasImage = false;
+  if (!Array.isArray(content)) return { content: String(content), hasImage };
+  const out = content.map((b) => {
+    if (b.type === "image" && b.source) {
+      hasImage = true;
+      return { type: "image_url", image_url: { url: `data:${b.source.media_type};base64,${b.source.data}` } };
+    }
+    if (b.type === "document") throw new Error("PDF_UNSUPPORTED");
+    return { type: "text", text: b.text };
+  });
+  return { content: hasImage ? out : out.map((b) => b.text).join("\n\n"), hasImage };
+}
+
+async function openAiCompatible(url, key, model, { system, content, maxTokens }) {
+  const { content: userContent } = toOpenAi(content);
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({ model, max_tokens: maxTokens, messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content: userContent }] }),
+    signal: signal(),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`AI error ${r.status}: ${(d.error && (d.error.message || d.error)) || r.statusText}`);
+  return (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "";
+}
+
 export async function complete(env, { system, content, maxTokens = 2500 }) {
-  if (env.AI_API_KEY) {
-    const r = await fetch("https://" + ["api", "anthropic", "com"].join(".") + "/v1/messages", {
+  const provider = pickProvider(env);
+
+  if (provider === "anthropic") {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.AI_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
@@ -14,40 +61,35 @@ export async function complete(env, { system, content, maxTokens = 2500 }) {
         system,
         messages: [{ role: "user", content }],
       }),
+      signal: signal(),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(`AI error ${r.status}: ${(d.error && d.error.message) || r.statusText}`);
     return (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
   }
 
-  let hasImage = false;
-  const userContent = Array.isArray(content)
-    ? content.map((b) => {
-        if (b.type === "image" && b.source) {
-          hasImage = true;
-          return { type: "image_url", image_url: { url: `data:${b.source.media_type};base64,${b.source.data}` } };
-        }
-        if (b.type === "text") return { type: "text", text: b.text };
-        return { type: "text", text: "[Attached PDF: please switch to Claude or paste text for PDFs]" };
-      })
-    : String(content);
+  if (provider === "groq") {
+    const img = Array.isArray(content) && content.some((b) => b.type === "image");
+    const model = img ? env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct" : env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    return openAiCompatible("https://api.groq.com/openai/v1/chat/completions", env.GROQ_API_KEY, model, { system, content, maxTokens });
+  }
 
-  const model = hasImage
-    ? "@cf/meta/llama-3.2-11b-vision-instruct"
-    : env.AI_MODEL || "@cf/mistralai/mistral-small-3.1-24b-instruct";
+  if (provider === "gemini") {
+    return openAiCompatible("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", env.GEMINI_API_KEY, env.GEMINI_MODEL || "gemini-2.5-flash", { system, content, maxTokens });
+  }
 
-  const res = await env.AI.run(model, {
-    messages: [
-      ...(system ? [{ role: "system", content: system }] : []),
-      { role: "user", content: userContent },
-    ],
-    max_tokens: maxTokens,
-  });
+  if (provider === "workers" && env.AI) {
+    const { content: userContent, hasImage } = toOpenAi(content);
+    const model = hasImage ? "@cf/meta/llama-3.2-11b-vision-instruct" : env.AI_MODEL || "@cf/mistralai/mistral-small-3.1-24b-instruct";
+    const res = await env.AI.run(model, {
+      messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content: userContent }],
+      max_tokens: maxTokens,
+    });
+    return res.response || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || "";
+  }
 
-  return res.response || (res.choices && res.choices[0]?.message?.content) || "";
+  throw new Error("NO_AI_PROVIDER");
 }
-
-
 
 // ---------- helpers ----------
 const MATH_KEEP =
@@ -55,6 +97,7 @@ const MATH_KEEP =
 const PLAIN = "Reply in plain text only: no markdown symbols (no **, #, backticks). Keep paragraph breaks.";
 
 // Builds the message content: plain text, or a photo / PDF the model can read directly.
+/** @param {string} instruction @param {{text?: string, file?: any}} input */
 function body(instruction, { text, file }) {
   const blocks = [];
   if (file && file.kind === "image") blocks.push({ type: "image", source: { type: "base64", media_type: file.mime, data: file.base64 } });

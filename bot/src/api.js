@@ -4,7 +4,10 @@
 
 import { validateInitData, HttpError } from "./auth.js";
 import { makeDb } from "./db.js";
-import { langDefaults } from "./config.js";
+import { langDefaults, RATE } from "./config.js";
+import { rateLimit, readJson } from "./security.js";
+
+const PATHS = new Set(["/api/telegram/auth", "/api/telegram/link"]);
 
 function corsHeaders(env) {
   return {
@@ -23,9 +26,14 @@ export async function handleApi(request, env) {
   try {
     if (request.method !== "POST") throw new HttpError(405, "POST only");
     const path = new URL(request.url).pathname;
-    const body = await request.json().catch(() => {
-      throw new HttpError(400, "Bad request");
+    if (!PATHS.has(path)) throw new HttpError(404, "Not found");
+    if (!env.TELEGRAM_BOT_TOKEN || !env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError(503, "Not configured");
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    if (!(await rateLimit(env, `api:${ip}`, { limit: RATE.apiPerMinute, windowSec: 60, binding: "API_LIMITER" }))) throw new HttpError(429, "Too many requests. Please wait a minute.");
+    const body = await readJson(request, 16 * 1024).catch((e) => {
+      throw new HttpError(e.status || 400, e.message);
     });
+    if (!body || typeof body.initData !== "string" || body.initData.length > 8192) throw new HttpError(400, "Missing initData");
     const { user } = await validateInitData(body.initData, env.TELEGRAM_BOT_TOKEN, 3600);
     const db = makeDb(env);
 
@@ -37,8 +45,8 @@ export async function handleApi(request, env) {
     }
 
     if (path === "/api/telegram/link") {
-      const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-      if (!token) throw new HttpError(401, "Sign in first");
+      const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      if (!token || token.length > 4096) throw new HttpError(401, "Sign in first");
       const web = await db.userFromToken(token);
       if (web.user_metadata && web.user_metadata.source === "telegram") throw new HttpError(400, "This is already the Telegram account.");
       const r = await db.linkWebAccount(user.id, web.id, user);
@@ -48,6 +56,7 @@ export async function handleApi(request, env) {
     throw new HttpError(404, "Not found");
   } catch (e) {
     const status = e.status || 500;
+    if (status === 503) console.error("Mini App API is not configured (TELEGRAM_BOT_TOKEN / SUPABASE_SERVICE_ROLE_KEY)");
     if (status >= 500) console.error("api error", e && e.stack || e);
     return json({ error: status < 500 ? e.message : "Server error. Please try again." }, env, status);
   }

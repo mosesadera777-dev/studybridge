@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<script src="https://telegram.org/js/telegram-web-app.js"></script><title>StudyBridge: study in any language, understand in yours</title>
-<meta name="theme-color" content="#1f6b57">
-<meta name="description" content="Translate full university lectures between 7 languages, solve worked math step by step and practise oral exams. Free to start.">
-<meta property="og:title" content="StudyBridge: Study in any language. Understand in yours."><meta property="og:description" content="Lecture translation in 7 languages, step-by-step worked math and oral defense practice."><meta property="og:type" content="website"><link rel="canonical" href="https://studybridge-6bd.pages.dev/"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyBridge: study in any language, understand in yours</title>
+<meta name="description" content="Translate full university lectures between 7 languages with formulas kept intact, solve math step by step, find free academic papers, and practise oral exams. Free to start, also in Telegram.">
+<meta name="theme-color" content="#1f6b57" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141a19" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://studybridge-6bd.pages.dev/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="StudyBridge"><meta property="og:url" content="https://studybridge-6bd.pages.dev/">
+<meta property="og:title" content="StudyBridge: Study in any language. Understand in yours."><meta property="og:description" content="Lecture translation in 7 languages, step-by-step worked math, a free research library and oral defense practice. On the web and in Telegram.">
+<meta property="og:image" content="https://studybridge-6bd.pages.dev/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="StudyBridge: a lecture translated side by side with formulas kept">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="StudyBridge: Study in any language. Understand in yours."><meta name="twitter:description" content="Lecture translation, worked math, free research library and oral exam practice."><meta name="twitter:image" content="https://studybridge-6bd.pages.dev/og-image.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StudyBridge">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/source-sans-3-latin-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/literata-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://cxaddfnoiopjkkllpjfy.supabase.co" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"StudyBridge","url":"https://studybridge-6bd.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser), Telegram","inLanguage":["en","ru","zh","fr","es","ar","pt"],"description":"Translate university lectures between 7 languages with formulas kept, solve math step by step, find free academic papers and practise oral exams.","offers":[{"@type":"Offer","name":"Free Plan","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro Student Plan","price":"7","priceCurrency":"USD"},{"@type":"Offer","name":"Exam Cram Pass","price":"15","priceCurrency":"USD"}],"publisher":{"@id":"https://studybridge-6bd.pages.dev/#org"}},{"@type":"Organization","@id":"https://studybridge-6bd.pages.dev/#org","name":"Adera Learning","url":"https://studybridge-6bd.pages.dev/","logo":"https://studybridge-6bd.pages.dev/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the Free Plan really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. You get one full lecture translation each week plus basic quizzes, flashcards, worked math, the research library and the timetable. No card is needed."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target."}},{"@type":"Question","name":"Will my formulas survive translation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Formulas, code and markdown are kept untouched while the surrounding explanation is translated."}},{"@type":"Question","name":"Is there a Telegram bot?","acceptedAnswer":{"@type":"Answer","text":"Yes. The StudyBridge bot translates lectures, solves math, searches papers and sends deadline reminders. It uses the same account and plan as the website."}}]}]}</script>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <style>
 @font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-cyrillic-600.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -120,21 +130,32 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
 @media(max-width:900px){.lp-hero{grid-template-columns:1fr;padding-top:36px}.lp-hero h1{font-size:38px}.lp-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.lp-links a:not(.b):not([href="/login"]){display:none}.lp-nav{padding:12px 16px}.lp-wrap{padding:0 16px}}
 #printArea{display:none}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ac);color:var(--on);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}.skip:focus{top:12px}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}button:focus:not(:focus-visible){outline:none}
+.sk{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--bd) 25%,color-mix(in srgb,var(--bd) 45%,var(--sf)) 50%,var(--bd) 75%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.busy::after{content:"";display:block;height:10px;max-width:420px;margin-top:10px;border-radius:5px;background:linear-gradient(90deg,var(--bd) 25%,color-mix(in srgb,var(--bd) 45%,var(--sf)) 50%,var(--bd) 75%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+#bootsk{display:none;max-width:1000px;margin:0 auto;padding:40px 28px}body[data-screen=boot] #bootsk{display:grid;gap:16px}#bootsk .card{display:grid;gap:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:760px){nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 64px;min-width:64px}}
 @media print{body.printing>*:not(#printArea){display:none!important}body.printing{background:#fff}body.printing #printArea{display:block;color:#111;background:#fff;font:11pt/1.5 Georgia,"Times New Roman",serif}
 #printArea .sh{border-bottom:2px solid #1f6b57;margin-bottom:14px;padding-bottom:8px}#printArea .sh-b{display:flex;align-items:center;gap:6px;color:#1f6b57;font:600 12pt Georgia,serif}#printArea .sh-b .ic{width:14pt;height:14pt}
 #printArea h1{font:600 20pt Georgia,serif;margin:4px 0;color:#111}#printArea .sh-s{color:#555;font-size:10pt}
 #printArea .sh-t{width:100%;border-collapse:collapse}#printArea .sh-t th,#printArea .sh-t td{border-bottom:1px solid #ccc;padding:6px 8px;vertical-align:top;width:50%;text-align:left}#printArea .sh-t tr{break-inside:avoid}#printArea .sh-t th{font-size:9pt;text-transform:uppercase;color:#555}
 #printArea .sh-c h3{font:600 13pt Georgia,serif;margin:14px 0 4px;color:#1f6b57;break-after:avoid}#printArea .sh-c li{break-inside:avoid;margin:3px 0}#printArea .sh-f{margin-top:18px;color:#777;font-size:9pt;border-top:1px solid #ccc;padding-top:6px}#printArea .text-right{text-align:right}#printArea .leading-relaxed{line-height:1.8}}
 </style></head><body data-screen="boot"><script>try{document.body.dataset.screen=location.pathname==="/"&&!/sb-[^,]*-auth-token/.test(Object.keys(localStorage).join())?"landing":"boot"}catch(e){document.body.dataset.screen="landing"}</script>
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<div id="bootsk" aria-hidden="true"><div class="card"><i class="sk" style="width:40%;height:22px"></i><i class="sk" style="width:70%"></i></div><div class="card"><i class="sk"></i><i class="sk" style="width:85%"></i><i class="sk" style="width:60%"></i></div><div class="card"><i class="sk" style="width:75%"></i><i class="sk" style="width:50%"></i></div></div>
 <div id="landing">
 <header class="lp-nav">
  <a class="lp-brand" href="/" data-link><i data-ic="mark"></i>StudyBridge</a>
  <nav class="lp-links" aria-label="Main">
-  <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+  <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/about">About</a>
   <a href="/login" data-link>Log in</a><a class="b go" href="/signup" data-link>Start free</a>
  </nav>
 </header>
-<div class="lp-wrap">
+<div class="lp-wrap" role="main" id="lp-main" tabindex="-1">
  <section class="lp-hero">
   <div>
    <h1>Study in Any Language. Understand in Yours.</h1>
@@ -160,6 +181,9 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
    <div class="lp-card"><i data-ic="mic"></i><h3>Oral defense practice</h3><p>Likely professor questions with model answers in your language and in simple Russian to say aloud, with audio so you can hear the pronunciation.</p></div>
    <div class="lp-card"><i data-ic="calendar"></i><h3>A timetable that balances every subject</h3><p>Add exam dates and daily study hours. StudyBridge spreads the work, giving more time to closer exams and weaker subjects.</p></div>
    <div class="lp-card"><i data-ic="cards"></i><h3>Quizzes, flashcards, cheat sheets</h3><p>Generated from your own lectures. Spot your weak concepts, then export flashcards to Anki or a print-ready study sheet.</p></div>
+   <div class="lp-card"><i data-ic="book"></i><h3>Free research library</h3><p>Search 250 million academic papers, encyclopedia articles and textbooks from open sources, then save the best ones next to your notes.</p></div>
+   <div class="lp-card"><i data-ic="zap"></i><h3>Also in Telegram</h3><p>Send a lecture photo or a maths problem to the StudyBridge bot. Save any answer to your notes and get reminders before every exam.</p></div>
+   <div class="lp-card"><i data-ic="check"></i><h3>Private by design</h3><p>No ads and no tracking. Your study data belongs to your account, and you can export or delete it at any time.</p></div>
    <div class="lp-card"><i data-ic="cloud"></i><h3>Pick up on any device</h3><p>Your lectures and progress sync to your account. Close the tab mid-lecture and continue exactly where you stopped.</p></div>
   </div>
  </section>
@@ -187,23 +211,24 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
   <details><summary>Which languages are supported?</summary><p>English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target. Arabic is shown right-to-left.</p></details>
   <details><summary>Will my formulas survive translation?</summary><p>Yes. Formulas, code and markdown are kept untouched while the surrounding explanation is translated.</p></details>
   <details><summary>Can I cancel or get a refund?</summary><p>You can cancel a subscription at any time and keep access until the period ends. First-time Pro subscribers can ask for a refund within 14 days. The Exam Cram Pass can be refunded within 7 days. Details are in the <a class="lnk" href="/refund">Refund Policy</a>.</p></details>
+  <details><summary>Is there a Telegram bot?</summary><p>Yes. The StudyBridge bot translates lectures, solves math, searches papers and sends deadline reminders. It uses the same account and plan as the website, and anything you save there appears in your Notes here.</p></details>
   <details><summary>Is my study material private?</summary><p>Your lectures belong to your account. To translate them, the text you submit is processed by AI providers. Read the <a class="lnk" href="/privacy">Privacy Policy</a> for details.</p></details>
  </section>
 </div>
 <footer class="lp-foot">
  <div class="lp-wrap lp-foot-in"><span>© <span class="yr">2026</span> Adera Learning. All rights reserved.</span>
- <nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="mailto:mosesadera777@gmail.com">Contact</a></nav></div>
+ <nav aria-label="Legal"><a href="/about">About</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="mailto:mosesadera777@gmail.com">Contact</a></nav></div>
 </footer>
 </div>
 
 <div id="auth"></div>
-<div class="app"><nav id="nav"></nav><main id="main"></main></div>
+<div class="app"><nav id="nav" aria-label="StudyBridge sections"></nav><main id="main" tabindex="-1"></main></div>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'global'}};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
 const $=(s,e=document)=>e.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---- fill these in (see setup steps): public values, safe to publish ---- */
-const CFG={supabaseUrl:"https://cxaddfnoiopjkkllpjfy.supabase.co",supabaseKey:"sb_publishable_TFmMOqI-GR2f5qyb-96fqQ_vLuWFhSj",turnstileKey:"",checkout:{pro:"",cram:""},billing:""};
+const CFG={supabaseUrl:"https://cxaddfnoiopjkkllpjfy.supabase.co",supabaseKey:"sb_publishable_TFmMOqI-GR2f5qyb-96fqQ_vLuWFhSj",turnstileKey:"",checkout:{pro:"",cram:""},billing:"",telegramBot:""};  // telegramBot: your bot username without @, e.g. "StudyBridgeBot"
 const HERO_IMAGE="";  // optional: put your own photo in the site folder (e.g. "hero.jpg") and write its name here
 const LEGAL={name:"Adera Learning (operated by Moses Adera)",email:"mosesadera777@gmail.com",country:"",providers:"Cloudflare Workers AI (and, if the operator has enabled them, Groq or DeepSeek)",version:"2026-12-01"};
 const LANGS={en:"English",ru:"Russian",zh:"Chinese (Simplified)",fr:"French",es:"Spanish",ar:"Arabic",pt:"Portuguese"};
@@ -239,10 +264,11 @@ const JSON_NOTE="\nReturn ONLY valid JSON. Inside JSON strings double every LaTe
 async function ai(p,o={}){const t=await callAI(sysP()+p,false,o.images&&o.images[0]);if(o.onText)o.onText({text:t});return t}
 async function aiJ(p,o={}){const t=await callAI(sysP()+p+JSON_NOTE,true,o.images&&o.images[0],{kind:o.kind,lecture:o.lecture});try{return JSON.parse(t.trim().replace(/^```(?:json)?|```$/g,"").trim())}catch(e){throw Error("The AI returned a malformed answer. Please press the button again.")}}
 function need(){if(!mat()){alert("Add a lecture in Translate & Learn first.");return false}return true}
-async function run(btn,out,fn){if(busy)return;busy=true;const t=btn.textContent;btn.disabled=true;btn.textContent="Working…";out.classList.remove("err");try{await fn();mj($("#main"))}catch(e){out.classList.add("err");out.textContent=e.message||e.code||"Something went wrong. Try again."}busy=false;btn.disabled=false;btn.textContent=t}
+async function run(btn,out,fn){if(busy)return;busy=true;const t=btn.textContent;btn.disabled=true;btn.textContent="Working…";btn.setAttribute("aria-busy","true");out.classList.remove("err");out.classList.add("busy");out.setAttribute("aria-live","polite");try{await fn();mj($("#main"))}catch(e){out.classList.add("err");out.textContent=e.message||e.code||"Something went wrong. Try again."}busy=false;out.classList.remove("busy");btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent=t}
 function saveFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
+function navOn(){document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 function render(){
- document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+ navOn();
  if(!location.hash&&location.pathname!==ROUTES[view])history.replaceState({v:view},"",ROUTES[view]);
  const m=$("#main");m.dataset.tgt=S.tgt;m.innerHTML=`<div class="stats" id="stats">${statsHTML()}</div>`;({dash:vDash,tr:vTr,as:vAs,ex:vEx,nt:vNt,sj:vSj})[view](m);scrollTo(0,0);mj(m);tipAll()}
 function tabs(key,list,m){const d=document.createElement("div");d.className="tabs";d.innerHTML=list.map(t=>`<button class="${sub[key]===t[0]?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");d.onclick=e=>{if(e.target.dataset.t){sub[key]=e.target.dataset.t;render()}};m.append(d)}
@@ -597,7 +623,7 @@ function upgradeModal(why){
 function buy(plan,o){
  const url=CFG.checkout[plan];
  if(url){const u=new URL(url);if(U){u.searchParams.set("prefilled_email",U.email);u.searchParams.set("client_reference_id",U.id)}window.open(u.toString(),"_blank","noopener");return}
- $("#um",o).innerHTML=`Paid plans open in January. <a class="lnk" href="mailto:${esc(LEGAL.email)}?subject=${encodeURIComponent("StudyBridge "+PRICING[plan].name+" - notify me")}">Email us to join the waiting list.</a>`}
+ $("#um",o).innerHTML=(CFG.telegramBot?`You can buy this plan now in our Telegram bot <a class="lnk" href="https://t.me/${esc(CFG.telegramBot)}" target="_blank" rel="noopener">@${esc(CFG.telegramBot)}</a> with Telegram Stars. It works here too once you sign in from the bot. `:"")+`Card payments on the website open soon. <a class="lnk" href="mailto:${esc(LEGAL.email)}?subject=${encodeURIComponent("StudyBridge "+PRICING[plan].name+" - notify me")}">Email us to join the waiting list.</a>`}
 const needPro=f=>{if(isPro())return true;upgradeModal(f+" is a Pro feature.");return false};
 function planBlock(){
  if(planActive()){const d=PLAN.until?Math.max(0,Math.ceil((Date.parse(PLAN.until)-Date.now())/864e5)):null;
@@ -734,7 +760,11 @@ async function authSubmit(mode,f){
    recovering=false;enter(data.user)}
  }catch(e){bad("Something went wrong. Please try again.")}
  if(capId!==null&&window.turnstile)try{turnstile.reset(capId)}catch(e){}capTok=""}
-function modal(html){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}<button class="b g" data-x>Close</button></div>`;o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove()};document.body.append(o);return o}
+function modal(html){const prev=document.activeElement,o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" tabindex="-1">${html}<button class="b g" data-x>Close</button></div>`;o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove()};
+ const h=o.querySelector("h3");if(h){h.id="dlg"+newId();o.firstChild.setAttribute("aria-labelledby",h.id)}
+ o.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...o.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+ const mo=new MutationObserver(()=>{if(!o.isConnected){mo.disconnect();try{prev&&prev.focus&&prev.focus()}catch(e){}}});mo.observe(document.body,{childList:true});
+ document.body.append(o);o.firstChild.focus();return o}
 function accountModal(){
  const o=modal(`<h3>Account</h3><p class="mu">${esc(U.email)}</p>
  ${planBlock()}
@@ -772,8 +802,12 @@ async function boot(){
   else if(s&&s.user&&s.user.email_confirmed_at&&!recovering)enter(s.user)});
  const {data}=await sb.auth.getSession(),tok=/access_token|type=recovery|type=signup|error_description/.test(location.hash);
  if(!data.session&&!U&&!recovering){if(tok)setTimeout(()=>{if(!U&&!recovering)route()},3000);else route()}}
-boot();
+// Start after the add-on scripts below (writing tools, library) have registered their routes,
+// so a direct visit to /library or /writing-tools opens that page instead of the dashboard.
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 </script>
 <script src="/writing-tools.js"></script>
-<script src="/telegram-miniapp.js"></script>
+<script src="/research.js"></script>
+<script>document.getElementById("skip").addEventListener("click",e=>{const t=document.body.dataset.screen==="landing"?$("#lp-main"):document.body.dataset.screen==="auth"?$("#auth input"):$("#main");if(t){e.preventDefault();t.focus()}})</script>
+<script src="/telegram-miniapp.js" defer></script>
 </body></html>

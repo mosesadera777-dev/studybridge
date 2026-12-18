@@ -1,18 +1,29 @@
 import { Tg, kb } from "./telegram.js";
-import { LANGS, PLANS, FREE, LIMITS, MAX_FILE_TEXT, isLang, langName, langDefaults } from "./config.js";
+import { LANGS, PLANS, FREE, LIMITS, MAX_FILE_TEXT, RATE, isLang, langName, langDefaults } from "./config.js";
 import { makeDb, planActive, isoWeek } from "./db.js";
 import { readIncoming, sha } from "./files.js";
 import { translateLecture, workedMath, writingTool, oralQuestions, makeQuiz, WRITE_TOOLS } from "./ai.js";
 import { speak } from "./tts.js";
+import { searchPapers, wikiSummary, searchBooks, formatPapers, formatWiki, formatBooks, cleanQuery } from "./resources.js";
+import { upcoming, formatDeadlines } from "./alerts.js";
+import { rateLimit } from "./security.js";
 
 const WEB = (env) => env.WEB_APP_URL || "https://studybridge-6bd.pages.dev";
 const openApp = (env, label = "📱 Open StudyBridge") => ({ text: label, web_app: { url: WEB(env) } });
 const UPGRADE_ROW = [{ text: "⭐ View plans", callback_data: "plans" }];
+const SAVE_BTN = { text: "📌 Save to StudyBridge", callback_data: "save" };
 const dateOf = (iso) => new Date(iso).toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------- routing
 export async function route(update, env, tg) {
   const db = makeDb(env);
+  const who = (update.callback_query && update.callback_query.from) || (update.message && update.message.from);
+  if (who && who.id && !(update.message && update.message.successful_payment)) {
+    if (!(await rateLimit(env, `tg:${who.id}`, { limit: RATE.updatesPerMinute, windowSec: 60 }))) {
+      if (update.callback_query) return tg.answerCallback(update.callback_query.id, "Slow down a little, please. 🙂");
+      return; // silently drop floods
+    }
+  }
   if (update.callback_query) return onCallback(update.callback_query, env, tg, db);
   const msg = update.message;
   if (!msg || !msg.from || msg.from.is_bot) return;
@@ -49,8 +60,46 @@ async function onCommand(cmd, args, msg, env, tg, db) {
   const link = await ensureLink(db, from);
 
   switch (cmd) {
-    case "start":
     case "help":
+      return tg.send(chat, helpText(link), kb([[openApp(env)]]));
+
+    case "cancel":
+      await db.saveLink(from.id, { pending: null });
+      return tg.send(chat, "OK, cancelled. Send /help to see what I can do.");
+
+    case "papers":
+    case "wiki":
+    case "book":
+      if (!cleanQuery(args)) {
+        await db.saveLink(from.id, { pending: cmd });
+        return tg.send(chat, cmd === "papers" ? "What topic should I search papers for? (e.g. graph neural networks)" : cmd === "wiki" ? "Which topic should I look up? (e.g. Fourier transform)" : "Which book or subject? (e.g. linear algebra)");
+      }
+      return lookup(cmd, args, chat, from, link, env, tg, db);
+
+    case "save":
+      return saveLast(chat, from, env, tg, db);
+
+    case "deadlines": {
+      if (!link.user_id) return tg.send(chat, "Add your exams on the website first, then link this chat with /link.", kb([[openApp(env)]]));
+      const items = await db.getDeadlines(link.user_id);
+      return tg.send(chat, formatDeadlines(upcoming(items)), kb([[openApp(env, "📱 Open timetable")]]));
+    }
+
+    case "alerts": {
+      const on = args ? /^(on|yes|1|enable)$/i.test(args) : !link.alerts;
+      await db.ensureUser(from, langDefaults(from));
+      await db.saveLink(from.id, { alerts: on });
+      return tg.send(chat, on
+        ? "🔔 Daily reminders are ON. I will message you 7, 3 and 1 day before each exam or deadline you add in StudyBridge, and on the day.\nSend /alerts again to turn them off."
+        : "🔕 Daily reminders are OFF. Send /alerts to turn them back on.");
+    }
+
+    case "link":
+      return tg.send(chat,
+        "🔗 Connect your StudyBridge web account\n\n1. Tap the button below to open StudyBridge inside Telegram.\n2. If you see the dashboard, you are already set up.\n3. To use an account you made with your email, sign out there, then log in with that email. I link it automatically and keep any plan you bought here.\n\nAfter linking, your notes, deadlines and plan are the same on the web and here.",
+        kb([[openApp(env, "🔗 Open and link")]]));
+
+    case "start":
       return tg.send(
         chat,
         `Welcome to StudyBridge, ${from.first_name || "student"}! 👋\n\n` +
@@ -60,8 +109,10 @@ async function onCommand(cmd, args, msg, env, tg, db) {
           `• /oral – practise questions your professor may ask (with audio)\n` +
           `• /quiz – a quick quiz from your last material\n` +
           `• /write – paraphrase, check grammar, summarize or humanize text\n` +
+          `• /papers, /wiki, /book – free research search\n` +
+          `• /save – keep any answer in your StudyBridge notes, /alerts – deadline reminders\n` +
           `• /language – choose your languages (now: ${langName(link.native_lang)} → study in ${langName(link.target_lang)})\n\n` +
-          `Free plan: 1 lecture translation per week and ${FREE.toolRunsPerDay} tool runs per day. Use /upgrade for unlimited.`,
+          `Free plan: 1 lecture translation per week and ${FREE.toolRunsPerDay} tool runs per day. Use /upgrade for unlimited. Send /help for every command.`,
         kb([[openApp(env)], UPGRADE_ROW])
       );
 
@@ -116,6 +167,56 @@ async function onCommand(cmd, args, msg, env, tg, db) {
     default:
       return tg.send(chat, "I don't know that command. Send /help to see what I can do.");
   }
+}
+
+function helpText(link) {
+  return (
+    "📘 StudyBridge commands\n\n" +
+    "Study\n/translate – translate a lecture (formulas kept)\n/math – solve a problem step by step\n/write – paraphrase, grammar, summarize, humanize\n/quiz – quiz from your last material\n/oral – oral defense practice (Pro)\n\n" +
+    "Research (free, no limits)\n/papers <topic> – academic papers\n/wiki <topic> – short encyclopedia summary\n/book <topic> – textbooks\n\n" +
+    "Sync with the website\n/save – save my last answer to your notes\n/deadlines – your upcoming exams\n/alerts – daily deadline reminders\n/link – connect your web account\n\n" +
+    `Settings\n/language – now ${langName(link.native_lang)} → ${langName(link.target_lang)}\n/plan, /upgrade, /paysupport, /terms, /cancel\n\n` +
+    "Tip: you can also just send me a lecture as text, a photo, a PDF or a Word file."
+  );
+}
+
+// ---------------------------------------------------------------- free research lookups
+async function lookup(kind, query, chat, from, link, env, tg, db) {
+  const q = cleanQuery(query);
+  if (!(await rateLimit(env, `look:${from.id}`, { limit: RATE.lookupsPerMinute, windowSec: 60, binding: "LOOKUP_LIMITER" }))) {
+    return tg.send(chat, "That is a lot of searches in one minute. Please wait a moment and try again.");
+  }
+  await tg.typing(chat);
+  let text, title, url = null;
+  try {
+    if (kind === "papers") {
+      const list = await searchPapers(env, q, 5);
+      text = formatPapers(q, list);
+      title = `Papers: ${q}`;
+    } else if (kind === "wiki") {
+      const w = await wikiSummary(env, q, link.native_lang || "en");
+      if (!w) return tg.send(chat, `I could not find an article for "${q}". Try another spelling or a broader topic.`);
+      text = formatWiki(w);
+      title = w.title;
+      url = w.url;
+    } else {
+      const list = await searchBooks(env, q, 5);
+      text = formatBooks(q, list);
+      title = `Books: ${q}`;
+    }
+  } catch (e) {
+    console.error("lookup failed", kind, e && e.message);
+    return tg.send(chat, "The library service is not answering right now. Please try again in a minute.");
+  }
+  await db.saveLink(from.id, { last_output: text.slice(0, 20000), last_output_title: title.slice(0, 200), last_output_kind: kind === "papers" ? "paper" : kind, last_output_url: url });
+  return tg.send(chat, text, kb([[SAVE_BTN], [openApp(env)]]));
+}
+
+async function saveLast(chat, from, env, tg, db) {
+  const link = await db.ensureUser(from, langDefaults(from));
+  if (!link.last_output) return tg.send(chat, "There is nothing to save yet. Translate, solve or search something first.");
+  await db.saveToInbox(link.user_id, { kind: link.last_output_kind || "note", title: link.last_output_title || "Saved from Telegram", body: link.last_output, url: link.last_output_url });
+  return tg.send(chat, "📌 Saved. It appears in StudyBridge → Notes the next time you open the website (or the app button below).", kb([[openApp(env)]]));
 }
 
 async function startQuiz(tg, env, chat, from, link) {
@@ -212,6 +313,10 @@ async function onCallback(cb, env, tg, db) {
     await tg.answerCallback(cb.id);
     return tg.send(chat, `OK – ${v}. Send me the text now (you can also send a Word file).`);
   }
+  if (k === "save") {
+    await tg.answerCallback(cb.id, "Saving…");
+    return saveLast(chat, from, env, tg, db);
+  }
   if (k === "quiz") {
     await tg.answerCallback(cb.id);
     return startQuiz(tg, env, chat, from, link);
@@ -239,6 +344,7 @@ async function onContent(msg, env, tg, db) {
   const hasFile = !!(msg.photo || msg.document);
   const pending = link.pending || "";
   if (pending) await db.saveLink(from.id, { pending: null });
+  if ((pending === "papers" || pending === "wiki" || pending === "book") && text.trim()) return lookup(pending, text, chat, from, link, env, tg, db);
 
   let kind, tool = null;
   if (pending === "math") kind = "math";
@@ -262,6 +368,8 @@ const friendly = (e) => {
   const m = String((e && e.message) || e);
   if (m === "FILE_TOO_BIG") return "That file is too big. Please send a file under 15 MB, or split it.";
   if (m === "UNSUPPORTED") return "I can read text, photos, PDF files and Word (.docx) files. Please send one of those.";
+  if (m === "PDF_UNSUPPORTED") return "I cannot read PDF files with the current AI setup. Please send the lecture as a Word (.docx) or text file, or as photos of the pages.";
+  if (m === "NO_AI_PROVIDER") return "The AI service is not set up yet. (Operator: set GROQ_API_KEY, GEMINI_API_KEY or AI_API_KEY, or enable Workers AI.)";
   return "Something went wrong on my side. Nothing was counted against your limits. Please try again in a minute.";
 };
 
@@ -330,9 +438,17 @@ async function runContent(job, env, tg, db) {
 
   // remember the study text for /oral and /quiz
   const material = (kind === "write" ? input.text : input.text || out || "").slice(0, LIMITS.materialChars);
-  await db.saveLink(from.id, { last_material: material, last_material_at: new Date().toISOString() });
+  const title = kind === "lecture" ? "Lecture translation" : kind === "math" ? "Worked maths" : `Writing: ${job.tool}`;
+  await db.saveLink(from.id, {
+    last_material: material,
+    last_material_at: new Date().toISOString(),
+    last_output: String(out || "").slice(0, 20000),
+    last_output_title: `${title} · ${new Date().toISOString().slice(0, 10)}`,
+    last_output_kind: "note",
+    last_output_url: null,
+  });
 
-  const buttons = [[openApp(env, "📱 See formulas in StudyBridge")]];
+  const buttons = [[SAVE_BTN], [openApp(env, "📱 See formulas in StudyBridge")]];
   if (kind !== "write") buttons.push([{ text: "🧠 Quiz me on this", callback_data: "quiz" }]);
   const tip = kind === "write" ? "" : "\n\nFormulas appear as LaTeX here. Open StudyBridge to see them drawn properly.";
   return tg.send(chat, out + tip + g.note, kb(buttons));

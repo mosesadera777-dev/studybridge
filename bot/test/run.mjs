@@ -4,13 +4,17 @@ import { createHmac } from "node:crypto";
 import worker from "../src/index.js";
 import { validateInitData } from "../src/auth.js";
 import { docxToText } from "../src/files.js";
+import { _resetRateLimits } from "../src/security.js";
+import { _clearResourceCache } from "../src/resources.js";
+import { runDailyAlerts } from "../src/alerts.js";
 
 let pass = 0, fail = 0;
 const ok = (c, name) => { if (c) pass++; else { fail++; console.log("  FAIL:", name); } };
 
 // ---------- fake backends ----------
 const TOKEN = "123456:TESTTOKEN", SECRET = "whsec_test";
-const db = { links: [], ents: [], lec: [], tool: [], pay: [], users: [] };
+const db = { links: [], ents: [], lec: [], tool: [], pay: [], users: [], inbox: [], state: [] };
+let extCalls = [];
 let tgCalls = [], aiCalls = [], uid = 0;
 const bytes = readFileSync(new URL("./sample.docx", import.meta.url));
 const J = (o, s = 200) => (s === 204 ? new Response(null, { status: 204 }) : new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } }));
@@ -36,6 +40,14 @@ globalThis.fetch = async (url, init = {}) => {
     return J({ content: [{ type: "text", text: out }] });
   }
   if (url.includes("api.openai.com")) return new Response(new Uint8Array([1, 2, 3]));
+  // ----- free study APIs -----
+  if (url.includes("api.openalex.org")) {
+    extCalls.push(url);
+    return J({ results: [{ id: "https://openalex.org/W1", display_name: "Attention Is All You Need", publication_year: 2017, doi: "https://doi.org/10.x/y", cited_by_count: 100000, authorships: [{ author: { display_name: "A. Vaswani" } }], open_access: { is_oa: true, oa_url: "https://arxiv.org/pdf/1706.03762" }, primary_location: { source: { display_name: "NeurIPS" } } }] });
+  }
+  if (url.includes("wikipedia.org/w/rest.php")) { extCalls.push(url); return J({ pages: /zzzz/.test(url) ? [] : [{ key: "Fourier_transform", title: "Fourier transform" }] }); }
+  if (url.includes("wikipedia.org/api/rest_v1/page/summary")) { extCalls.push(url); return J({ title: "Fourier transform", extract: "A Fourier transform decomposes a function into frequencies.", content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/Fourier_transform" } } }); }
+  if (url.includes("openlibrary.org/search.json")) { extCalls.push(url); return J({ docs: [{ key: "/works/OL1W", title: "Linear Algebra Done Right", author_name: ["Sheldon Axler"], first_publish_year: 1995, edition_count: 12 }] }); }
   // ----- Supabase -----
   const u = new URL(url), p = u.pathname, q = u.searchParams, m = (init.method || "GET").toUpperCase();
   const eq = (k) => (q.get(k) || "").replace(/^eq\./, "");
@@ -48,11 +60,22 @@ globalThis.fetch = async (url, init = {}) => {
   if (p === "/auth/v1/user") { const t = (init.headers.Authorization || "").replace("Bearer ", ""); const x = db.users.find((u2) => "tok_" + u2.id === t); return x ? J(x) : J({ msg: "bad" }, 401); }
   if (p === "/rest/v1/telegram_links") {
     if (m === "GET") {
+      if (q.get("alerts")) return J(db.links.filter((l) => l.alerts && l.user_id));
       if (q.get("telegram_id")) return J(db.links.filter((l) => String(l.telegram_id) === eq("telegram_id")));
       return J(db.links.filter((l) => l.user_id === eq("user_id")).map((l) => ({ telegram_id: l.telegram_id })));
     }
     if (m === "POST") { let l = db.links.find((x) => x.telegram_id === body.telegram_id); if (!l) { l = { native_lang: "en", target_lang: "ru", pending: null, last_material: null }; db.links.push(l); } Object.assign(l, body); return J([l]); }
     if (m === "PATCH") { const l = db.links.find((x) => String(x.telegram_id) === eq("telegram_id")); Object.assign(l, body); return J([l]); }
+  }
+  if (p === "/rest/v1/study_inbox") {
+    if (m === "POST") { db.inbox.push({ ...body }); return J(null, 201); }
+    if (m === "PATCH") { db.inbox.filter((x) => x.user_id === decodeURIComponent(eq("user_id"))).forEach((x) => (x.user_id = body.user_id)); return J(null, 204); }
+  }
+  if (p === "/rest/v1/user_state") {
+    const one = eq("user_id");
+    if (one && !one.startsWith("in.")) return J(db.state.filter((r) => r.user_id === decodeURIComponent(one)).map((r) => ({ items: r.data.items })));
+    const ids = (q.get("user_id") || "").replace(/^in\.\(|\)$/g, "").split(",").map((x) => x.replace(/"/g, ""));
+    return J(db.state.filter((r) => ids.includes(r.user_id)).map((r) => ({ user_id: r.user_id, items: r.data.items })));
   }
   if (p === "/rest/v1/entitlements") {
     if (m === "GET") return J(db.ents.filter((e) => e.user_id === eq("user_id")));
@@ -256,7 +279,75 @@ const api = (path, body, headers = {}) => worker.fetch(new Request("https://b" +
   ok(twice.status === 409, "one web account cannot link to two Telegram accounts");
 }
 
-// ---------- 12. docx parser ----------
+// ---------- 12. v1.1: help, research lookups, /save sync, deadlines, alerts ----------
+_resetRateLimits(); _clearResourceCache();
+const E = U(3001);
+reset(); await say(E, "/help");
+ok(sent(/StudyBridge commands/).length === 1 && sent(/\/papers/).length === 1, "/help lists all commands");
+reset(); await say(E, "/papers transformers attention");
+ok(sent(/Attention Is All You Need \(2017\)/).length === 1 && sent(/Free PDF: https:\/\/arxiv/).length === 1, "/papers returns OpenAlex results");
+ok(JSON.stringify(tgCalls.at(-1).body.reply_markup).includes('"callback_data":"save"'), "results have a Save button");
+reset(); await say(E, "/papers transformers attention");
+ok(extCalls.filter((u) => u.includes("openalex")).length === 1, "repeat search served from cache");
+reset(); await say(E, "/wiki");
+ok(sent(/Which topic/).length === 1, "/wiki without a topic asks for one");
+await say(E, "fourier transform");
+ok(sent(/decomposes a function/).length === 1, "pending /wiki answered by next message");
+reset(); await say(E, "/wiki zzzz");
+ok(sent(/could not find an article/).length === 1, "/wiki not found handled");
+reset(); await say(E, "/book linear algebra");
+ok(sent(/Linear Algebra Done Right \(1995\)/).length === 1, "/book returns Open Library results");
+reset(); await press(E, "save");
+{
+  const link = db.links.find((l) => l.telegram_id === 3001);
+  ok(db.inbox.length === 1 && db.inbox[0].user_id === link.user_id && db.inbox[0].kind === "book" && db.inbox[0].body.includes("Axler"), "Save button stores the last answer in study_inbox");
+  ok(sent(/Saved/).length === 1, "save confirmed");
+}
+reset(); await say(U(3002), "/save");
+ok(sent(/nothing to save yet/).length === 1, "/save with nothing to save");
+// /deadlines and alerts read the website's timetable
+{
+  const link = db.links.find((l) => l.telegram_id === 3001);
+  const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  db.state.push({ user_id: link.user_id, data: { items: [{ name: "Physics", type: "exam", date: day(1) }, { name: "Essay", type: "assignment", date: day(5) }, { name: "Old", type: "exam", date: day(-2) }] } });
+  reset(); await say(E, "/deadlines");
+  ok(sent(/Physics – tomorrow/).length === 1 && sent(/Essay – in 5 days/).length === 1 && sent(/Old/).length === 0, "/deadlines shows upcoming web deadlines");
+  reset(); await say(E, "/alerts");
+  ok(link.alerts === true && sent(/reminders are ON/).length === 1, "/alerts turns reminders on");
+  reset(); const r1 = await runDailyAlerts(env);
+  ok(r1.sent === 1 && sent(/Exam: Physics – tomorrow/).length === 1 && sent(/Essay/).length === 0, "daily alert sent for tomorrow, not for day 5");
+  reset(); const r2 = await runDailyAlerts(env);
+  ok(r2.sent === 0 && tgCalls.length === 0, "alert not sent twice on the same day");
+  reset(); await say(E, "/alerts off");
+  ok(link.alerts === false, "/alerts off");
+}
+reset(); await say(E, "/cancel");
+ok(sent(/cancelled/).length === 1, "/cancel");
+// rate limiting: a flood from one user is dropped
+_resetRateLimits(); reset();
+const F = U(3003);
+for (let i = 0; i < 35; i++) await say(F, "/plan");
+ok(sent(/Free plan/).length === 30, "more than 30 updates a minute from one user are dropped");
+_resetRateLimits();
+// webhook hardening
+{
+  const r = await worker.fetch(new Request("https://b/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": SECRET }, body: "{" }), env, ctx);
+  ok(r.status === 400, "malformed JSON rejected");
+  const r2 = await worker.fetch(new Request("https://b/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "" }, body: "{}" }), { ...env, TELEGRAM_WEBHOOK_SECRET: "" }, ctx);
+  ok(r2.status === 503, "missing webhook secret fails closed");
+  const r3 = await worker.fetch(new Request("https://b/telegram", { method: "GET" }), env, ctx);
+  ok(r3.status === 405, "GET on webhook refused");
+  const big = await worker.fetch(new Request("https://b/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": SECRET, "content-length": String(2 * 1024 * 1024) }, body: "{}" }), env, ctx);
+  ok(big.status === 413, "oversized update refused");
+  const h = await worker.fetch(new Request("https://b/health"), env, ctx); const hd = await h.json();
+  ok(h.status === 200 && hd.ok === true && !JSON.stringify(hd).includes(TOKEN), "health check reports config without secrets");
+  const nf = await api("/api/telegram/nope", {});
+  ok(nf.status === 404, "unknown API path is 404");
+  const noInit = await api("/api/telegram/auth", { initData: 5 });
+  ok(noInit.status === 400, "API validates initData type");
+}
+
+// ---------- 13. docx parser ----------
 ok((await docxToText(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))).includes("Lecture on limits & series"), "docx text extracted");
 
 console.log(`\n${pass} passed, ${fail} failed`);

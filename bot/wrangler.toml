@@ -1,18 +1,44 @@
 name = "studybridge-bot"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
+
+# Cloudflare Workers AI: free daily allowance, used when no other AI key is set.
 [ai]
 binding = "AI"
 
 [vars]
+# Public values only. Secrets go in `npx wrangler secret put NAME` (see the list at the bottom).
 SUPABASE_URL = "https://cxaddfnoiopjkkllpjfy.supabase.co"
 WEB_APP_URL = "https://studybridge-6bd.pages.dev"
 AI_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
-
 SHADOW_EMAIL_DOMAIN = "telegram.invalid"
-SUPPORT_CONTACT = ""                 # for /paysupport, for example "@yourname or you@example.com"
+SUPPORT_CONTACT = ""                 # shown by /paysupport, for example "@yourname or you@example.com"
+# AI_PROVIDER = "groq"               # optional: anthropic | groq | gemini | workers (default: picked from the keys you set)
+# GROQ_MODEL = "llama-3.3-70b-versatile"
+# GEMINI_MODEL = "gemini-2.5-flash"
+# CONTACT_EMAIL = ""                 # optional: sent to OpenAlex to use its faster "polite pool"
 # TTS_MODEL = "tts-1"                # optional audio settings
 # TTS_VOICE = "alloy"
+
+# Daily deadline reminders (free Cron Trigger), 06:17 UTC.
+[triggers]
+crons = ["17 6 * * *"]
+
+# Global rate limits (free Workers Rate Limiting). Without them the bot falls back to a per-isolate limit.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "7101"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "LOOKUP_LIMITER"
+namespace_id = "7102"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "API_LIMITER"
+namespace_id = "7103"
+simple = { limit = 20, period = 60 }
 
 # Background jobs: create the queue once with:  npx wrangler queues create studybridge-bot-jobs
 [[queues.producers]]
@@ -26,9 +52,11 @@ max_batch_timeout = 1
 max_retries = 1
 max_concurrency = 5
 
-# Secrets (never put these in this file). Set each with:  npx wrangler secret put NAME
-#   TELEGRAM_BOT_TOKEN           from @BotFather
-#   TELEGRAM_WEBHOOK_SECRET      any long random string you make up (letters, numbers, _ and -)
-#   AI_API_KEY                   your AI provider key (Anthropic by default)
-#   SUPABASE_SERVICE_ROLE_KEY    Supabase -> Project Settings -> API Keys -> Secret key (never share it)
-#   TTS_API_KEY                  optional: turns on audio pronunciation
+# Secrets (never put these in this file or in git). Set each with:  npx wrangler secret put NAME
+#   TELEGRAM_BOT_TOKEN           from @BotFather                                         (required)
+#   TELEGRAM_WEBHOOK_SECRET      16+ random characters: A-Z a-z 0-9 _ -                   (required)
+#   SUPABASE_SERVICE_ROLE_KEY    Supabase -> Project Settings -> API Keys -> Secret key   (required)
+#   GROQ_API_KEY                 free tier: https://console.groq.com/keys                 (optional AI)
+#   GEMINI_API_KEY               free tier: https://aistudio.google.com/apikey            (optional AI)
+#   AI_API_KEY                   Anthropic key (paid)                                     (optional AI)
+#   TTS_API_KEY                  OpenAI-compatible speech key: audio for /oral            (optional)
