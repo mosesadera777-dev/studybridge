@@ -1,0 +1,12 @@
+{
+  "name": "studybridge-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /subjects
+Disallow: /translate
+Disallow: /assignments
+Disallow: /exam-prep
+Disallow: /notes
+Disallow: /writing-tools
+
+Sitemap: https://studybridge-6bd.pages.dev/sitemap.xml

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<script src="https://telegram.org/js/telegram-web-app.js"></script><title>StudyBridge: study in any language, understand in yours</title>
+<meta name="theme-color" content="#1f6b57">
+<meta name="description" content="Translate full university lectures between 7 languages, solve worked math step by step and practise oral exams. Free to start.">
+<meta property="og:title" content="StudyBridge: Study in any language. Understand in yours."><meta property="og:description" content="Lecture translation in 7 languages, step-by-step worked math and oral defense practice."><meta property="og:type" content="website"><link rel="canonical" href="https://studybridge-6bd.pages.dev/"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-cyrillic-600.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(/fonts/source-sans-3-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(/fonts/source-sans-3-cyrillic-400.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(/fonts/source-sans-3-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(/fonts/source-sans-3-cyrillic-600.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--bg:#f7f4ee;--sf:#fffdf9;--tx:#1d2a2a;--mu:#5f6d6a;--bd:#ddd5c6;--ac:#1f6b57;--ac2:#e3eee8;--on:#fff;--ok:#2f7d4f;--wa:#b4432f;--hi:#b87a14;--serif:Literata,Georgia,"Times New Roman",serif;--sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#141a19;--sf:#1b2321;--tx:#e9e6df;--mu:#9aa8a4;--bd:#2b3633;--ac:#6cc2a8;--ac2:#1f3a33;--on:#10201b;--ok:#6cc2a8;--wa:#e2806b;--hi:#d9a441;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 var(--sans)}
+b,strong,th{font-weight:600}
+h2,h3,h4{font-family:var(--serif);font-weight:600;color:var(--tx)}
+h2{margin:0 0 6px;font-size:30px;line-height:1.2}h3{margin:0 0 8px;font-size:19px}.sub{color:var(--mu);margin:0 0 22px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+.app{display:flex;min-height:100vh}
+nav{width:240px;background:var(--sf);border-right:1px solid var(--bd);padding:24px 14px;position:sticky;top:0;height:100vh;flex:none;display:flex;flex-direction:column}
+.mark{display:flex;align-items:center;gap:10px;font:600 21px var(--serif);color:var(--ac);margin:0 8px 26px}.mark .ic{width:26px;height:26px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;border-radius:0 8px 8px 0;padding:11px 12px;font:600 15px var(--sans);color:var(--mu);margin-bottom:2px;cursor:pointer}
+nav button:hover{background:var(--ac2);color:var(--tx)}nav button.on{background:var(--ac2);border-left-color:var(--ac);color:var(--ac)}
+.foot{margin-top:auto;padding:14px 10px 0;font-size:12px;color:var(--mu)}
+main{flex:1;min-width:0;padding:30px 28px;max-width:1000px;margin:0 auto}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:16px}.card h3{margin:0 0 10px}
+button.b,label.b{display:inline-block;background:var(--ac);color:var(--on);border:1px solid var(--ac);border-radius:8px;padding:10px 18px;font:600 15px/1.2 var(--sans);cursor:pointer;margin:4px 8px 4px 0}
+button.b:hover,label.b:hover{filter:brightness(.93)}button.b:active,label.b:active{transform:translateY(1px)}
+button.b.g,label.b.g{background:transparent;color:var(--ac);border-color:var(--bd)}button.b.g:hover,label.b.g:hover{border-color:var(--ac);filter:none}button.b:disabled{opacity:.55}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:400 16px var(--sans)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}.row2{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--bd)}
+.tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--mu);font:600 15px var(--sans);padding:9px 14px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--tx)}.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
+.bi{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px 0;border-bottom:1px solid var(--bd)}.bi .ru{color:var(--mu)}.bi.wait{opacity:.45}
+.out{white-space:pre-wrap}.mu{color:var(--mu)}.small{font-size:13px}.err{color:var(--wa)}
+.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.bar.big{height:10px}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .4s}
+.task{display:flex;gap:8px;align-items:flex-start;padding:5px 0}.task input{width:auto;margin-top:6px}.task.done span{text-decoration:line-through;color:var(--mu)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:10px;overflow-x:auto}.week>div{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:14px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 14px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:8px;font:400 16px var(--sans);cursor:pointer}.opt:hover{border-color:var(--ac)}
+.opt.ok{border-color:var(--ok);background:var(--ac2);color:var(--ok)}.opt.no{border-color:var(--wa);color:var(--wa)}
+.fc{min-height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 21px var(--serif);cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+.chip{display:inline-block;padding:1px 9px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;vertical-align:middle}.sw{width:44px;height:40px;padding:2px}
+.step{border-left:2px solid var(--ac);padding:2px 0 2px 14px;margin:14px 0}mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.stats{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:26px;padding-bottom:16px;border-bottom:1px solid var(--bd)}.goal{flex:1;min-width:160px}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600}.st.fire{color:var(--hi)}.st.xp{color:var(--ac)}
+.ring{width:56px;height:56px;border-radius:50%;border:4px solid var(--ac);display:flex;align-items:center;justify-content:center;font:600 15px var(--sans);color:var(--ac);flex:none}
+.empty-ic{color:var(--mu)}.empty-ic .ic{width:44px;height:44px;stroke-width:1.4}
+#auth{min-height:100vh;display:flex;align-items:stretch}body[data-screen=boot] :is(.app,#landing,#auth),body[data-screen=landing] :is(.app,#auth),body[data-screen=auth] :is(.app,#landing),body[data-screen=app] :is(#landing,#auth){display:none}
+.split{display:flex;width:100%}.hero{flex:1.1;position:relative;background:var(--ac);color:var(--on);display:flex;align-items:flex-end;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.heroTx{position:relative;padding:48px;max-width:560px}.heroTx h2{color:var(--on);font-size:36px}.heroTx p{opacity:.9;margin:0}
+.hero.photo .heroTx{background:rgba(20,26,25,.72);color:#fff;margin:32px;padding:28px;border-radius:12px}.hero.photo .heroTx h2{color:#fff}
+.pane{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.acard{width:100%;max-width:420px;margin:0}.brand{display:flex;align-items:center;justify-content:center;gap:10px;font:600 28px var(--serif);color:var(--ac)}.brand .ic{width:30px;height:30px}
+.fl{display:block;margin:14px 0;font-size:14px;font-weight:600;color:var(--mu)}.fl input{margin-top:6px}
+.pw{position:relative;display:block}.pw input{padding-right:46px}.eye{position:absolute;right:6px;bottom:6px;background:none;border:0;cursor:pointer;color:var(--mu);padding:6px}
+.wide{width:100%;margin:10px 0}.lnk{color:var(--ac);font-weight:600;text-decoration:none}.lnk:hover{text-decoration:underline}
+.msg{padding:12px 14px;border-radius:8px;margin:12px 0;font-weight:600;border:1px solid}.msg.err{background:transparent;color:var(--wa);border-color:var(--wa)}.msg.ok{color:var(--ok);border-color:var(--ok)}
+.meter{display:flex;gap:6px;margin-top:8px}.meter i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.meter i.on{background:var(--ok)}.meter i.on.w{background:var(--hi)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}.chk input{width:auto;margin-top:5px}
+.ov{position:fixed;inset:0;background:rgba(10,14,13,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg{background:var(--sf);border:1px solid var(--bd);border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:24px}.dlg h4{margin:18px 0 4px;font-size:16px}.dlg p{margin:0 0 6px}.dlg mark{background:#f3dc9a;color:#3b2f10;border-radius:3px;padding:0 4px}
+.st.acc{margin-left:auto;cursor:pointer;background:none;border:1px solid var(--bd);border-radius:8px;padding:7px 12px;color:var(--tx);font:600 15px var(--sans)}.st.acc:hover{border-color:var(--ac)}
+@media(max-width:900px){.hero{display:none}}
+@media(max-width:760px){.app{display:block}nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--bd);z-index:5}.mark,.foot{display:none}nav button{flex-direction:column;gap:2px;align-items:center;text-align:center;font-size:11px;padding:7px 2px;margin:0;border-left:0;border-top:2px solid transparent;border-radius:0}nav button.on{border-left:0;border-top-color:var(--ac)}main{padding:18px 14px 90px}h2{font-size:25px}.bi{grid-template-columns:1fr;gap:6px}}
+
+:root{--go:#2df06e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.grid2>.card{margin:0}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px;align-items:start}.grid3>.card{margin:0}
+.sec{margin:28px 0 12px}
+button.b.go{background:var(--go);border-color:var(--go);color:#06240f;font-weight:600}
+.lang{display:flex;align-items:center;gap:8px;flex:2 1 300px;min-width:260px}.lang select{flex:1;min-width:0}.arr{color:var(--mu)}
+.text-right{text-align:right}.leading-relaxed{line-height:1.8}
+main[data-tgt=zh] .out{line-height:1.8}main[data-tgt=ar] .out{direction:rtl;text-align:right}
+.dl,.miss{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.dl:last-child,.miss:last-child{border-bottom:0}
+.urgent{color:var(--wa);font-weight:600}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.mrow{margin:12px 0 0;font-size:14px}
+.ring.sm{width:44px;height:44px;border-width:3px;font-size:13px}.tmr{flex:none;min-width:0;font:600 34px var(--serif)}
+.xpb{margin-left:auto;font-style:normal;color:var(--ac);font-size:13px;white-space:nowrap}.task span{flex:1}
+.stats{gap:12px 20px}.pills{display:flex;gap:16px;flex:none}.goal{flex:1 1 220px;min-width:0}
+.tail{display:flex;align-items:center;gap:12px;margin-left:auto;flex:none;max-width:100%}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);white-space:nowrap}.sync .ic{width:16px;height:16px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:8px;z-index:60;max-width:92vw;text-align:center}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:700px){.goal{order:3;flex-basis:100%}.lbl{display:none}.st.acc{padding:7px 9px}.toast{bottom:84px}.lang{flex-basis:100%}}
+@media(max-width:420px){.sync span{display:none}}
+@media print{nav,.stats{display:none}body{background:#fff;color:#000}}
+
+select{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.row>select,.lang select{min-width:0}.truncate{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ac);color:var(--ac);background:none;border-radius:999px;padding:6px 14px;font:600 14px var(--sans);cursor:pointer;white-space:nowrap}.pill:hover{background:var(--ac2)}.pill .ic{width:16px;height:16px}
+.plan{border:1px solid var(--ac);border-radius:10px;padding:14px;margin:12px 0;background:var(--ac2)}
+.amt{font:600 36px var(--serif)}.amt small{font:400 15px var(--sans);color:var(--mu)}
+.ticks{list-style:none;padding:0;margin:10px 0 16px}.ticks li{padding:4px 0 4px 26px;position:relative}.ticks li:before,.lp-plan li:before{content:"";position:absolute;left:3px;top:11px;width:11px;height:6px;border-left:2px solid var(--ac);border-bottom:2px solid var(--ac);transform:rotate(-45deg)}
+.spk{display:inline-flex;vertical-align:middle;margin-left:6px;border:1px solid var(--bd);background:none;color:var(--ac);border-radius:6px;padding:3px 5px;cursor:pointer}.spk:hover{border-color:var(--ac)}.spk .ic{width:15px;height:15px}
+a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{background:var(--go);border-color:var(--go);color:#06240f}a.b.g{background:transparent;color:var(--ac);border-color:var(--bd)}.brand{text-decoration:none}
+#landing{background:var(--bg);min-height:100vh;display:flex;flex-direction:column}#landing html{scroll-behavior:smooth}
+.lp-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.lp-brand{display:flex;align-items:center;gap:10px;font:600 22px var(--serif);color:var(--ac);text-decoration:none}.lp-brand .ic{width:26px;height:26px}
+.lp-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.lp-links a:not(.b){color:var(--mu);text-decoration:none;font-weight:600}.lp-links a:not(.b):hover{color:var(--ac)}.lp-links .b{margin:0}
+.lp-wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 24px}
+.lp-hero{padding:72px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.lp-hero h1{font:600 52px/1.1 var(--serif);margin:0 0 18px;letter-spacing:-.5px}.lp-hero .lead{font-size:19px;color:var(--mu);max-width:560px;margin:0 0 26px}
+.lp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.lp-chips span{border:1px solid var(--bd);background:var(--sf);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mu)}
+.lp-demo{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px}.lp-demo-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}.lp-demo .chip{color:var(--on)}.lp-demo-f{margin-top:12px;color:var(--ac);font-size:14px}
+.lp-sec{padding:56px 0}.lp-sec h2{font:600 34px var(--serif);text-align:center;margin:0 0 8px}.lp-sec .sub{text-align:center;margin:0 auto 34px;max-width:620px}
+.lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.lp-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:22px}.lp-card>.ic{width:28px;height:28px;color:var(--ac);margin-bottom:10px}.lp-card h3{margin:0 0 8px}.lp-card p{margin:0;color:var(--mu)}
+.lp-price{align-items:stretch}.lp-plan{display:flex;flex-direction:column}.lp-plan.hot{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.lp-plan ul{list-style:none;padding:0;margin:14px 0 22px;flex:1}.lp-plan li{padding:5px 0 5px 26px;position:relative}.lp-plan .b{margin:0;text-align:center}
+.badge{align-self:flex-start;background:var(--ac);color:var(--on);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+.lp-faq{max-width:760px;margin:0 auto}.lp-faq details{border-bottom:1px solid var(--bd);padding:14px 0}.lp-faq summary{cursor:pointer;font-weight:600}.lp-faq p{margin:8px 0 0;color:var(--mu)}
+.lp-foot{margin-top:auto;border-top:1px solid var(--bd);background:var(--sf);padding:22px 0;color:var(--mu);font-size:14px}.lp-foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.lp-foot nav{display:flex;gap:16px;flex-wrap:wrap}.lp-foot a{color:var(--mu)}.lp-foot a:hover{color:var(--ac)}
+@media(max-width:900px){.lp-hero{grid-template-columns:1fr;padding-top:36px}.lp-hero h1{font-size:38px}.lp-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.lp-links a:not(.b):not([href="/login"]){display:none}.lp-nav{padding:12px 16px}.lp-wrap{padding:0 16px}}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing{background:#fff}body.printing #printArea{display:block;color:#111;background:#fff;font:11pt/1.5 Georgia,"Times New Roman",serif}
+#printArea .sh{border-bottom:2px solid #1f6b57;margin-bottom:14px;padding-bottom:8px}#printArea .sh-b{display:flex;align-items:center;gap:6px;color:#1f6b57;font:600 12pt Georgia,serif}#printArea .sh-b .ic{width:14pt;height:14pt}
+#printArea h1{font:600 20pt Georgia,serif;margin:4px 0;color:#111}#printArea .sh-s{color:#555;font-size:10pt}
+#printArea .sh-t{width:100%;border-collapse:collapse}#printArea .sh-t th,#printArea .sh-t td{border-bottom:1px solid #ccc;padding:6px 8px;vertical-align:top;width:50%;text-align:left}#printArea .sh-t tr{break-inside:avoid}#printArea .sh-t th{font-size:9pt;text-transform:uppercase;color:#555}
+#printArea .sh-c h3{font:600 13pt Georgia,serif;margin:14px 0 4px;color:#1f6b57;break-after:avoid}#printArea .sh-c li{break-inside:avoid;margin:3px 0}#printArea .sh-f{margin-top:18px;color:#777;font-size:9pt;border-top:1px solid #ccc;padding-top:6px}#printArea .text-right{text-align:right}#printArea .leading-relaxed{line-height:1.8}}
+</style></head><body data-screen="boot"><script>try{document.body.dataset.screen=location.pathname==="/"&&!/sb-[^,]*-auth-token/.test(Object.keys(localStorage).join())?"landing":"boot"}catch(e){document.body.dataset.screen="landing"}</script>
+<div id="landing">
+<header class="lp-nav">
+ <a class="lp-brand" href="/" data-link><i data-ic="mark"></i>StudyBridge</a>
+ <nav class="lp-links" aria-label="Main">
+  <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+  <a href="/login" data-link>Log in</a><a class="b go" href="/signup" data-link>Start free</a>
+ </nav>
+</header>
+<div class="lp-wrap">
+ <section class="lp-hero">
+  <div>
+   <h1>Study in Any Language. Understand in Yours.</h1>
+   <p class="lead">Translate full university lectures between English, Russian, Chinese, French, Spanish, Arabic and Portuguese. Work through math step by step, and rehearse oral exams with the questions your professor is likely to ask.</p>
+   <p><a class="b go lg" href="/signup" data-link>Start Studying Free</a><a class="b g lg" href="/login" data-link>Log in</a></p>
+   <p class="mu small">The Free Plan costs nothing and needs no credit card.</p>
+   <div class="lp-chips" aria-label="Supported languages"><span>English</span><span>Русский</span><span>中文</span><span>Français</span><span>Español</span><span>العربية</span><span>Português</span></div>
+  </div>
+  <div class="lp-demo" aria-hidden="true">
+   <div class="lp-demo-h"><b>Lecture 3 · Calculus</b><span class="chip" style="background:var(--ac)">Russian → English</span></div>
+   <div class="bi"><div class="ru">Пусть функция f(x) = x². Тогда её производная равна f′(x) = 2x.</div><div>Let the function f(x) = x². Then its derivative equals f′(x) = 2x.</div></div>
+   <div class="bi"><div class="ru">Предел последовательности существует, если она ограничена и монотонна.</div><div>A sequence has a limit if it is bounded and monotonic.</div></div>
+   <div class="lp-demo-f"><i data-ic="check"></i> Formulas kept exactly as written · saved for next time</div>
+  </div>
+ </section>
+
+ <section class="lp-sec" id="features">
+  <h2>Everything you need to pass the exam</h2>
+  <p class="sub">Built for students who learn in a language that is not their first.</p>
+  <div class="lp-grid">
+   <div class="lp-card"><i data-ic="globe"></i><h3>Whole-lecture translation</h3><p>Paste, upload a PDF or Word file, or photograph your slides. Read the original beside your language. Translations are saved, so you never pay for the same pass twice.</p></div>
+   <div class="lp-card"><i data-ic="calc"></i><h3>Worked math, step by step</h3><p>Every step names the rule used and why, with a short summary you can say at the board. Generate a similar practice problem with new numbers.</p></div>
+   <div class="lp-card"><i data-ic="mic"></i><h3>Oral defense practice</h3><p>Likely professor questions with model answers in your language and in simple Russian to say aloud, with audio so you can hear the pronunciation.</p></div>
+   <div class="lp-card"><i data-ic="calendar"></i><h3>A timetable that balances every subject</h3><p>Add exam dates and daily study hours. StudyBridge spreads the work, giving more time to closer exams and weaker subjects.</p></div>
+   <div class="lp-card"><i data-ic="cards"></i><h3>Quizzes, flashcards, cheat sheets</h3><p>Generated from your own lectures. Spot your weak concepts, then export flashcards to Anki or a print-ready study sheet.</p></div>
+   <div class="lp-card"><i data-ic="cloud"></i><h3>Pick up on any device</h3><p>Your lectures and progress sync to your account. Close the tab mid-lecture and continue exactly where you stopped.</p></div>
+  </div>
+ </section>
+
+ <section class="lp-sec" id="pricing">
+  <h2>Simple, transparent pricing</h2>
+  <p class="sub">Start free. Upgrade only when an exam is coming. Cancel any time.</p>
+  <div class="lp-grid lp-price">
+   <div class="lp-card lp-plan"><h3>Free Plan</h3><div class="amt">$0<small>/mo</small></div>
+    <ul><li>1 lecture translation per week</li><li>Basic quizzes and flashcards</li><li>Worked math and practice problems</li><li>Study timetable and progress tracking</li></ul>
+    <a class="b g" href="/signup" data-link>Start free</a></div>
+   <div class="lp-card lp-plan hot"><span class="badge">Most popular</span><h3>Pro Student Plan</h3><div class="amt">$7<small>/mo</small></div>
+    <ul><li>Unlimited translations in all 7 languages</li><li>Oral Defense exam prep</li><li>Audio pronunciation</li><li>PDF and Anki export</li><li>Everything in Free</li></ul>
+    <a class="b go" href="/signup?plan=pro" data-link>Get Pro</a></div>
+   <div class="lp-card lp-plan"><h3>Exam Cram Pass</h3><div class="amt">$15<small> one-time</small></div>
+    <ul><li>30 days of every Pro feature</li><li>One payment, no renewal</li><li>Ideal for exam season</li></ul>
+    <a class="b g" href="/signup?plan=cram" data-link>Get the pass</a></div>
+  </div>
+  <p class="mu small" style="text-align:center;margin-top:16px">See the <a class="lnk" href="/refund">Refund Policy</a>. Prices exclude taxes where they apply.</p>
+ </section>
+
+ <section class="lp-sec lp-faq" id="faq">
+  <h2>Questions</h2>
+  <details><summary>Is the Free Plan really free?</summary><p>Yes. You get one full lecture translation each week plus basic quizzes, flashcards, worked math and the timetable. There is no trial and no card needed.</p></details>
+  <details><summary>Which languages are supported?</summary><p>English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target. Arabic is shown right-to-left.</p></details>
+  <details><summary>Will my formulas survive translation?</summary><p>Yes. Formulas, code and markdown are kept untouched while the surrounding explanation is translated.</p></details>
+  <details><summary>Can I cancel or get a refund?</summary><p>You can cancel a subscription at any time and keep access until the period ends. First-time Pro subscribers can ask for a refund within 14 days. The Exam Cram Pass can be refunded within 7 days. Details are in the <a class="lnk" href="/refund">Refund Policy</a>.</p></details>
+  <details><summary>Is my study material private?</summary><p>Your lectures belong to your account. To translate them, the text you submit is processed by AI providers. Read the <a class="lnk" href="/privacy">Privacy Policy</a> for details.</p></details>
+ </section>
+</div>
+<footer class="lp-foot">
+ <div class="lp-wrap lp-foot-in"><span>© <span class="yr">2026</span> Adera Learning. All rights reserved.</span>
+ <nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="mailto:mosesadera777@gmail.com">Contact</a></nav></div>
+</footer>
+</div>
+
+<div id="auth"></div>
+<div class="app"><nav id="nav"></nav><main id="main"></main></div>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'global'}};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script>
+const $=(s,e=document)=>e.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---- fill these in (see setup steps): public values, safe to publish ---- */
+const CFG={supabaseUrl:"https://cxaddfnoiopjkkllpjfy.supabase.co",supabaseKey:"sb_publishable_TFmMOqI-GR2f5qyb-96fqQ_vLuWFhSj",turnstileKey:"",checkout:{pro:"",cram:""},billing:""};
+const HERO_IMAGE="";  // optional: put your own photo in the site folder (e.g. "hero.jpg") and write its name here
+const LEGAL={name:"Adera Learning (operated by Moses Adera)",email:"mosesadera777@gmail.com",country:"",providers:"Cloudflare Workers AI (and, if the operator has enabled them, Groq or DeepSeek)",version:"2026-12-01"};
+const LANGS={en:"English",ru:"Russian",zh:"Chinese (Simplified)",fr:"French",es:"Spanish",ar:"Arabic",pt:"Portuguese"};
+const defaults=()=>({items:[],hours:2,done:{},notes:[],assign:[],plan:null,subjects:[],units:[],m:{},f:{s:"",u:""},scores:{},lec:[],terms:{},cards:[],log:{},xl:{},tgt:"",defTgt:"en",src:"auto",last:null,dp:null,miss:{},_v:0,usage:{wk:"",lec:[]}});
+let S=defaults(),SKEY="sb1";
+const migrate=()=>{S.lec.forEach(l=>{if(Array.isArray(l.tr))l.tr={en:l.tr}});if(!S.usage||!Array.isArray(S.usage.lec))S.usage={wk:"",lec:[]};if(!LANGS[S.defTgt])S.defTgt="en";if(!LANGS[S.tgt])S.tgt=S.defTgt;if(!LANGS[S.src]&&S.src!=="auto")S.src="auto"};
+const loadState=()=>{S=defaults();try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}migrate()};
+const save=()=>{if(CFG.supabaseUrl&&!U)return;S._v=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}Sync.queue()};
+loadState();
+let view="dash",sub={tr:"bi",ex:"quiz"},cache={},chat=[],busy=false;
+let lastProvider="";
+const API="https://studybridge-ai2.mosesadera777.workers.dev";
+async function prep(f){try{const bm=await createImageBitmap(f),s=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return await new Promise(r=>{const x=new FileReader();x.onload=()=>r({type:"image/jpeg",data:x.result.split(",")[1]});x.readAsDataURL(b)})}catch(e){throw Error("Could not read that image. Use a JPG or PNG photo or screenshot.")}}
+async function api(body){
+ const hd={"Content-Type":"application/json"};
+ if(sb){const s=(await sb.auth.getSession()).data.session;if(s)hd.Authorization="Bearer "+s.access_token}
+ let r,d;try{r=await fetch(API,{method:"POST",headers:hd,body:JSON.stringify(body)});d=await r.json()}catch(e){throw Error("Could not reach the AI service. Check your connection and that you opened the main site address.")}
+ if(r.status===401){if(sb)sb.auth.signOut();throw Error("Your session expired. Please sign in again.")}
+ if(r.status===402){upgradeModal(d.error||"This needs a Pro plan.");throw Error(d.error||"Upgrade required")}
+ if(!r.ok||d.error)throw Error(d.error||"AI error");return d}
+async function callAI(prompt,json,img,meta){const image=img?await prep(img):null;const d=await api({prompt,json,image,...(meta||{})});lastProvider=d.provider;return d.text}
+const newId=()=>Math.random().toString(36).slice(2,9);
+const IC={zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',speaker:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .9-7.9A6 6 0 0 0 6.3 9 4.5 4.5 0 0 0 7 18z"/>',cards:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14v12"/>',mark:'<path d="M3 18h18M5 18V10M19 18V10M5 10c3 7 11 7 14 0"/>',calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',layers:'<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13 7 4 4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4V3z"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4V4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7V4z"/>',check:'<path d="m5 12 5 5 9-10"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',cloudoff:'<path d="M3 3l18 18M17 17H7a4 4 0 0 1-.9-7.9M9.5 5.6A6 6 0 0 1 18 9a4 4 0 0 1 1 7.7"/>',device:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const BRAND="Adera Learning",YEAR=new Date().getFullYear();
+const NAV=[["dash","calendar","Dashboard"],["sj","layers","Subjects"],["tr","globe","Translate"],["as","pencil","Assignments"],["ex","target","Exam Prep"],["nt","bookmark","Notes"]];
+$("#nav").innerHTML=`<div class="mark">${ic("mark")}StudyBridge</div>`+NAV.map(n=>`<button data-v="${n[0]}">${ic(n[1])}<span>${n[2]}</span></button>`).join("")+`<div class="foot">© ${YEAR} ${BRAND}.<br>All rights reserved.</div>`;
+$("#nav").onclick=e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)};
+const TN=()=>LANGS[S.tgt]||"English";
+const sysP=()=>`You are a patient tutor for a student at a Russian university. The student's study language is ${TN()}: write every explanation, answer and translation in simple ${TN()} (short sentences, no jargon unless defined) unless the task says otherwise. Write all math in LaTeX: $...$ inline, $$...$$ display. `;
+
+const JSON_NOTE="\nReturn ONLY valid JSON. Inside JSON strings double every LaTeX backslash (write \\\\frac, not \\frac).";
+async function ai(p,o={}){const t=await callAI(sysP()+p,false,o.images&&o.images[0]);if(o.onText)o.onText({text:t});return t}
+async function aiJ(p,o={}){const t=await callAI(sysP()+p+JSON_NOTE,true,o.images&&o.images[0],{kind:o.kind,lecture:o.lecture});try{return JSON.parse(t.trim().replace(/^```(?:json)?|```$/g,"").trim())}catch(e){throw Error("The AI returned a malformed answer. Please press the button again.")}}
+function need(){if(!mat()){alert("Add a lecture in Translate & Learn first.");return false}return true}
+async function run(btn,out,fn){if(busy)return;busy=true;const t=btn.textContent;btn.disabled=true;btn.textContent="Working…";out.classList.remove("err");try{await fn();mj($("#main"))}catch(e){out.classList.add("err");out.textContent=e.message||e.code||"Something went wrong. Try again."}busy=false;btn.disabled=false;btn.textContent=t}
+function saveFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
+function render(){
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+ if(!location.hash&&location.pathname!==ROUTES[view])history.replaceState({v:view},"",ROUTES[view]);
+ const m=$("#main");m.dataset.tgt=S.tgt;m.innerHTML=`<div class="stats" id="stats">${statsHTML()}</div>`;({dash:vDash,tr:vTr,as:vAs,ex:vEx,nt:vNt,sj:vSj})[view](m);scrollTo(0,0);mj(m);tipAll()}
+function tabs(key,list,m){const d=document.createElement("div");d.className="tabs";d.innerHTML=list.map(t=>`<button class="${sub[key]===t[0]?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");d.onclick=e=>{if(e.target.dataset.t){sub[key]=e.target.dataset.t;render()}};m.append(d)}
+function head(m,t,s){m.insertAdjacentHTML("beforeend",`<h2>${t}</h2><p class="sub">${s}</p>`)}
+function card(m,html){const c=document.createElement("div");c.className="card";c.innerHTML=html;m.append(c);return c}
+
+/* ---------- v2 helpers ---------- */
+const PAL=["#1f6b57","#b4532f","#3a5f8f","#7a4b8a","#a86a10","#a23b4a","#4f7d2a","#2d7f8a","#6b5a3a","#8a4f6a","#3d6b4a","#556270"];
+const SJ0=["Mathematics","Programming","Physics","Chemistry","Russian Language","Informatics","History","English","Economics","Philosophy"];
+const sj=id=>S.subjects.find(x=>x.id===id),un=id=>S.units.find(x=>x.id===id),key=()=>S.f.s+"|"+S.f.u,col=id=>sj(id)?.color||"#667085";
+const chip=(s,u)=>sj(s)?`<span class="chip" style="background:${esc(col(s))}">${esc(sj(s).name)}${un(u)?" · "+esc(un(u).name):""}</span>`:"";
+const match=o=>(!S.f.s||o.sid===S.f.s)&&(!S.f.u||o.uid===S.f.u);
+const mat=()=>[...S.lec.filter(match).map(l=>l.text),...Object.entries(S.m).filter(([k])=>S.f.s?(S.f.u?k===key():k.startsWith(S.f.s+"|")):k==="|").map(e=>e[1])].join("\n\n").slice(0,12000);
+const dstr=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const D0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},left=s=>Math.round((D0(s+"T00:00")-D0(new Date()))/864e5);
+function mj(el){try{window.MathJax&&MathJax.typesetPromise&&MathJax.typesetPromise([el]).catch(()=>{})}catch(e){}}
+function note(title,body){S.notes.unshift({id:newId(),title,body,sid:S.f.s,uid:S.f.u,date:dstr(new Date())});save();alert("Saved to Notes")}
+function prt(el){document.querySelectorAll("main>*").forEach(x=>{if(x!==el)x.style.display="none"});try{window.print()}catch(e){alert("Printing isn't available here. Use the download button, open the file and print it to PDF.")}setTimeout(render,600)}
+function filt(m,langs){const c=card(m,`<div class="row"><select id="fs"><option value="">General (no subject)</option>${S.subjects.map(s=>`<option value="${s.id}" ${S.f.s===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select><select id="fu"><option value="">All units</option>${S.units.filter(u=>u.sid===S.f.s).map(u=>`<option value="${u.id}" ${S.f.u===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>${langs?LANGBAR():""}</div>`);
+ if(sj(S.f.s))c.style.borderLeft="6px solid "+col(S.f.s);
+ $("#fs",c).onchange=e=>{S.f={s:e.target.value,u:""};chat=[];save();render()};$("#fu",c).onchange=e=>{S.f.u=e.target.value;chat=[];save();render()};
+ if(langs){$("#ls",c).onchange=e=>{S.src=e.target.value;save();render()};$("#lt",c).onchange=e=>{S.tgt=e.target.value;chat=[];save();render()}}}
+
+/* ---------- Subjects ---------- */
+function vSj(m){
+ head(m,"Subjects","Create colour-coded subjects and split each into units, modules or weeks.");
+ const bk=card(m,`<b>Backup</b> <span class="mu sync">${syncHTML()}</span><br><button class="b g" id="ex">Export backup</button><label class="b g">Import backup<input id="im" type="file" accept=".json" hidden></label>`);
+ $("#ex",bk).onclick=()=>saveFile("studybridge-backup.json",new Blob([JSON.stringify(S)],{type:"application/json"}));
+ $("#im",bk).onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.subjects))throw 0;Object.assign(S,j);save();render()}catch(x){alert("That file is not a valid backup.")}};
+ const a=card(m,`<div class="row"><input id="n" placeholder="New subject (e.g. Physics)"><input id="c" type="color" class="sw" value="${PAL[S.subjects.length%PAL.length]}" style="flex:none;min-width:0"><button class="b" id="add" style="flex:none">Add subject</button></div><button class="b g" id="q">Quick-add 10 common subjects</button>`);
+ $("#add",a).onclick=()=>{const n=$("#n",a).value.trim();if(!n)return;S.subjects.push({id:newId(),name:n,color:$("#c",a).value});save();render()};
+ $("#q",a).onclick=()=>{SJ0.forEach(n=>{if(!S.subjects.some(s=>s.name===n))S.subjects.push({id:newId(),name:n,color:PAL[S.subjects.length%PAL.length]})});save();render()};
+ S.subjects.forEach(s=>{const c=card(m,`<div class="row"><input data-sn="${s.id}" value="${esc(s.name)}"><input type="color" class="sw" data-sc="${s.id}" value="${esc(s.color)}" style="flex:none;min-width:0"><button class="b g" data-sd="${s.id}" style="flex:none">Delete</button></div>${S.units.filter(u=>u.sid===s.id).map(u=>`<div class="row" style="margin:6px 0 0"><input data-un="${u.id}" value="${esc(u.name)}"><button class="b g" data-ud="${u.id}" style="flex:none">✕</button></div>`).join("")}<div class="row" style="margin-top:8px"><input data-na="${s.id}" placeholder="Add unit / module / week (e.g. Unit 1: Matrices)"><button class="b" data-ua="${s.id}" style="flex:none">Add unit</button></div>`);
+  c.style.borderLeft="6px solid "+s.color;
+  c.onchange=e=>{const d=e.target.dataset;if(d.sn)sj(d.sn).name=e.target.value;if(d.sc)sj(d.sc).color=e.target.value;if(d.un)un(d.un).name=e.target.value;save()};
+  c.onclick=e=>{const d=e.target.dataset;
+   if(d.sd&&confirm("Delete this subject and its units? Notes and assignments stay but lose their label.")){S.subjects=S.subjects.filter(x=>x.id!==d.sd);S.units=S.units.filter(u=>u.sid!==d.sd);if(S.f.s===d.sd)S.f={s:"",u:""};save();render()}
+   if(d.ud){S.units=S.units.filter(u=>u.id!==d.ud);save();render()}
+   if(d.ua){const v=$(`[data-na="${d.ua}"]`,c).value.trim();if(v){S.units.push({id:newId(),sid:d.ua,name:v});save();render()}}}})}
+
+/* ---------- Dashboard ---------- */
+const qavg=sid=>{const q=(S.scores[sid]||[]).slice(-5);return q.length?Math.round(q.reduce((a,b)=>a+b,0)/q.length):null};
+function buildPlan(){
+ const today=D0(new Date()),its=S.items.filter(i=>left(i.date)>=0);if(!its.length)return[];
+ const end=Math.min(Math.max(...its.map(i=>left(i.date))),60),n=Math.max(1,Math.round(S.hours*2)),days=[];
+ for(let k=0;k<=end;k++){const d=new Date(today);d.setDate(d.getDate()+k);const ds=dstr(d),act=its.filter(i=>left(i.date)>=k),day={date:ds,tasks:[]},given={};
+  act.filter(i=>left(i.date)===k).forEach(i=>day.tasks.push({id:ds+i.id+"x",sid:i.sid,text:(i.type==="exam"?"Exam day: ":"Deadline day: submit ")+i.name}));
+  const work=act.filter(i=>left(i.date)>k);
+  for(let b=0;b<n&&work.length;b++){let best=null,bs=-1;work.forEach(i=>{const q=qavg(i.sid),s=Math.pow(1/Math.max(1,left(i.date)-k),.7)*(1+(100-(q===null?50:q))/100)/((given[i.id]||0)+1);if(s>bs){bs=s;best=i}});given[best.id]=(given[best.id]||0)+1}
+  work.forEach(i=>{if(!given[i.id])return;const t=k/Math.max(1,left(i.date)),ex=i.type==="exam",
+   a=ex?(t<.5?"Read & translate notes, learn key terms":t<.8?"Flashcards + practice quiz":"Mock exam, cheat sheet, oral defense"):(t<.4?"Break down requirements, research":t<.8?"Draft the solution":"Review & rehearse your Russian explanation");
+   day.tasks.push({id:ds+i.id+a[0]+a.length,sid:i.sid,text:`${i.name}: ${a} (${given[i.id]*30} min)`})});
+  days.push(day)}
+ return days}
+function vDash(m){
+ head(m,"Dashboard","Pick up where you left off, see what is due, and keep your streak going.");
+ if(!sj(T.sid))T.sid=S.f.s&&sj(S.f.s)?S.f.s:(S.subjects[0]?S.subjects[0].id:"");
+ const all=(S.plan||[]).flatMap(d=>d.tasks),grid=c=>{const g=document.createElement("div");g.className=c;m.append(g);return g};
+ /* Row 1: resume + deadlines */
+ const g1=grid("grid2"),L=lastTarget();
+ const rc=card(g1,L?`<h3>Continue where you left off</h3><b>${esc(L.title)}</b> ${L.chip}<div class="mu small">${esc(L.sub)}</div>${L.pct!=null?`<div class="bar big" style="margin:12px 0"><i style="width:${L.pct}%"></i></div>`:'<div style="height:12px"></div>'}<button class="b go" id="rs">Resume</button>`:`<h3>Continue where you left off</h3><p class="mu">Nothing to resume yet. Add a lecture and your place is saved automatically.</p><button class="b" id="rs">Add a lecture</button>`);
+ $("#rs",rc).onclick=()=>L?resume(L.o):go("tr");
+ const when=d=>{const n=left(d);return n===0?"Due today":n===1?"1 day left":n+" days left"};
+ const up=S.items.filter(i=>left(i.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+ const dc=card(g1,`<h3>Upcoming deadlines</h3>${up.length?up.map(i=>`<div class="dl"><div><b>${esc(i.name)}</b> ${chip(i.sid,i.uid)}<div class="small ${left(i.date)<=3?"urgent":"mu"}">${ic(i.type==="exam"?"target":"pencil")} ${when(i.date)} · ${esc(i.date)}</div></div><button class="b go" data-pr="${i.id}">Practice now</button></div>`).join(""):'<p class="mu">No upcoming deadlines. Add an exam or assignment date in the timetable below.</p>'}`);
+ dc.onclick=e=>{const b=e.target.closest("[data-pr]");if(!b)return;const i=S.items.find(x=>x.id===b.dataset.pr);if(!i)return;S.f={s:i.sid||"",u:i.uid||""};sub.ex="quiz";chat=[];go("ex")};
+ /* Row 2: focus timer + today's plan */
+ const g2=grid("grid2"),noSj=!S.subjects.length,td=Object.entries(S.log).filter(([k])=>k.endsWith("|"+dstr(new Date()))).reduce((a,x)=>a+x[1],0);
+ const tm=card(g2,`<h3>Focus timer</h3>${noSj?'<p class="mu">Add a subject first, then start a focus session.</p><button class="b g" data-go="sj">Add a subject</button>':`<div class="row"><select id="ts" aria-label="Subject" ${T.run?"disabled":""}>${S.subjects.map(s=>`<option value="${s.id}" ${T.sid===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select><div id="tm" class="tmr">${fmt(T.left)}</div></div><button class="b" id="t1">${T.run?"Pause":"Start 25 min"}</button><button class="b g" id="t2">Reset</button><div class="mu small">Studied today: ${td} min. Finishing a session earns 25 XP and adds to this subject's focus time.</div>`}`);
+ if(!noSj){$("#ts",tm).onchange=e=>{T.sid=e.target.value};
+  $("#t1",tm).onclick=()=>{if(T.run)T.run=false;else{if(!T.sid)return toast("Choose a subject to start.");T.end=Date.now()+T.left*1000;T.run=true}render()};
+  $("#t2",tm).onclick=()=>{T.run=false;T.left=1500;render()}}
+ const d0=dp(),plc=card(g2,`<h3>Today's study plan</h3>${DP.map(it=>{const done=!!d0.done[it.k];return `<label class="task ${done?"done":""}"><input type="checkbox" data-dp="${it.k}" ${done?"checked":""}><span>${it.t}${it.n?` <span class="mu">(${Math.min(d0.c[it.k],it.n)}/${it.n})</span>`:""}</span><em class="xpb">+${it.xp} XP</em></label>`}).join("")}<div class="mu small" style="margin-top:8px">Finish all three to reach your 50 XP daily goal. Items tick themselves when you do the activity, or tick them yourself.</div>`);
+ plc.onchange=e=>{const k=e.target.dataset.dp;if(k){togglePlan(k,e.target.checked);render()}};
+ /* Row 3: subject mastery + needs review */
+ const g3=grid("grid3"),sc=document.createElement("div");g3.append(sc);
+ const mt=(label,val,pct,color)=>`<div class="mrow"><div class="row2"><span>${label}</span><b>${val}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%;background:${color}"></i></div></div>`;
+ sc.innerHTML="<h3>Subject mastery</h3>"+(S.subjects.length?'<div class="mgrid">'+S.subjects.map(s=>{
+  const la=S.lec.filter(l=>l.sid===s.id),ld=la.filter(lecFin).length,aa=S.assign.filter(a=>a.sid===s.id),ad=aa.filter(a=>a.done).length,qs=S.scores[s.id]||[],qa=qs.length?Math.round(qs.reduce((a,b)=>a+b,0)/qs.length):null,fm=focusMin(s.id),c=esc(s.color);
+  const parts=[la.length?ld/la.length*100:null,aa.length?ad/aa.length*100:null,qa].filter(x=>x!==null),ov=parts.length?Math.round(parts.reduce((a,b)=>a+b,0)/parts.length):0;
+  return `<div class="card" style="border-top:3px solid ${c};margin:0"><div class="row2"><b>${esc(s.name)}</b><span class="ring sm">${ov}%</span></div>${mt("Lectures translated",ld+" of "+la.length,la.length?ld/la.length*100:0,c)}${mt("Assignments completed",ad+" of "+aa.length,aa.length?ad/aa.length*100:0,c)}${mt("Average quiz score",qa===null?"no quizzes yet":qa+"%",qa||0,c)}${mt("Focus time this week",fm+" of 120 min",fm/120*100,c)}</div>`}).join("")+"</div>":'<div class="card" style="margin:0"><p class="mu">Add your courses in <b>Subjects</b> to see progress for each one.</p><button class="b g" data-go="sj">Add subjects</button></div>');
+ const ms=Object.entries(S.miss).map(([k,v])=>({k,...v})).sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,3);
+ const nr=card(g3,`<h3>Needs review</h3>${ms.length?ms.map(x=>`<div class="miss"><div>${chip(x.sid,x.uid)} <b>${esc(x.q.length>110?x.q.slice(0,110)+"…":x.q)}</b><div class="mu small">Missed ${x.n}×</div></div><button class="b g" data-mk="${esc(x.k)}">Review concept</button></div>`).join(""):'<p class="mu">Questions you miss in Exam Prep quizzes show up here so you can review them.</p>'}`);
+ nr.onclick=e=>{const b=e.target.closest("[data-mk]");if(b)reviewConcept(b.dataset.mk)};
+ m.insertAdjacentHTML("beforeend",'<h3 class="sec">Timetable</h3>');
+  const f=card(m,`<h3>Add exam or deadline</h3><div class="row"><select id="s"><option value="">Subject…</option>${S.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select><select id="u" aria-label="Unit"><option value="">All units</option></select><input id="n" placeholder="Label (optional)"><select id="t"><option value="exam">Exam</option><option value="assignment">Assignment</option></select><input id="d" type="date"></div><div class="row" style="margin-top:8px"><label>Study hours per day<input id="h" type="number" min="0.5" max="12" step="0.5" value="${S.hours}"></label></div><button class="b" id="add">Add</button><button class="b g" id="gen">Generate plan</button>`);
+ const fillU=()=>{$("#u",f).innerHTML='<option value="">All units</option>'+S.units.filter(u=>u.sid===$("#s",f).value).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")};$("#s",f).onchange=fillU;
+ if(S.items.length){f.insertAdjacentHTML("beforeend",`<details style="margin-top:12px"><summary>Manage deadlines (${S.items.length})</summary>${S.items.map(i=>`<div class="dl"><div>${esc(i.name)} ${chip(i.sid,i.uid)}<div class="mu small">${esc(i.date)}</div></div><button class="b g" data-rm="${i.id}">Remove</button></div>`).join("")}</details>`);f.onclick=e=>{const b=e.target.closest("[data-rm]");if(b){S.items=S.items.filter(i=>i.id!==b.dataset.rm);save();render()}}}
+ $("#add",f).onclick=()=>{const sid=$("#s",f).value,n=[sj(sid)?.name,$("#n",f).value.trim()].filter(Boolean).join(": "),d=$("#d",f).value;if(!n||!d)return alert("Pick a subject or label, and a date.");S.items.push({id:newId(),sid,uid:$("#u",f).value,name:n,type:$("#t",f).value,date:d});S.hours=+$("#h",f).value||2;save();render()};
+ $("#gen",f).onclick=()=>{S.hours=+$("#h",f).value||2;S.plan=buildPlan();save();render()};
+ if(!S.plan||!S.plan.length){if(S.items.length)m.insertAdjacentHTML("beforeend",'<p class="mu">Press “Generate plan” to build your timeline.</p>');return}
+ const dn=all.filter(t=>S.done[t.id]).length,pc=all.length?Math.round(dn/all.length*100):0;
+ const tk=t=>`<label class="task ${S.done[t.id]?"done":""}"><input type="checkbox" data-k="${t.id}" ${S.done[t.id]?"checked":""}><i style="flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:${esc(col(t.sid))}"></i><span>${esc(t.text)}</span></label>`;
+ const dl2=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+ card(m,`<h3>Progress: ${pc}% (${dn}/${all.length})</h3><div class="bar"><i style="width:${pc}%"></i></div><h3 style="margin-top:14px">Today</h3>${(S.plan.find(d=>d.date===dstr(new Date()))?.tasks||[]).map(tk).join("")||'<span class="mu">Nothing planned today.</span>'}`);
+ card(m,`<h3>This week</h3><div class="week">${S.plan.slice(0,7).map(d=>`<div><b>${dl2(d.date)}</b>${d.tasks.map(tk).join("")||'<div class="mu">Rest</div>'}</div>`).join("")}</div>`);
+ card(m,`<h3>Full timeline</h3>${S.plan.slice(7).map(d=>`<details><summary>${dl2(d.date)}</summary>${d.tasks.map(tk).join("")}</details>`).join("")||'<span class="mu">Everything fits in the week above.</span>'}`);
+ m.onchange=e=>{const k=e.target.dataset.k;if(k){S.done[k]=e.target.checked;save();render()}}}
+
+/* ---------- Translate & Learn ---------- */
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/",loaded={};
+const lib=u=>loaded[u]||(loaded[u]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=CDN+u;s.onload=ok;s.onerror=()=>no(Error("Could not load the file reader. Check your connection."));document.head.append(s)}));
+async function readFile(file){
+ const n=file.name.toLowerCase();
+ if(file.type.startsWith("image/"))return{img:file};
+ if(n.endsWith(".docx")){await lib("mammoth/1.6.0/mammoth.browser.min.js");const r=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return{text:r.value}}
+ if(n.endsWith(".pdf")){await lib("pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const p=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t="";for(let i=1;i<=Math.min(p.numPages,40);i++){const c=await(await p.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n\n"}return{text:t}}
+ return{text:await file.text()}}
+
+const doneN=(l,lang=S.tgt)=>(l.tr[lang]||[]).filter(Boolean).length;
+const lecFin=l=>Object.keys(l.tr).some(k=>l.tr[k].length&&l.tr[k].every(Boolean));
+let RUN={id:null,lang:"",stop:false,on:false};
+const lopt=(sel,auto)=>(auto?`<option value="auto" ${sel==="auto"?"selected":""}>Auto-detect</option>`:"")+Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${sel===k?"selected":""}>${v}</option>`).join("");
+const LANGBAR=()=>`<div class="lang"><select id="ls" aria-label="Source language">${lopt(S.src,true)}</select><span class="arr" aria-hidden="true">→</span><select id="lt" aria-label="Target language">${lopt(S.tgt)}</select></div>`;
+const TP=(t,src,tgt)=>`You are an expert academic translator. Translate the lecture text below ${src==="auto"?"(detect its language first)":"from "+LANGS[src]} into ${LANGS[tgt]}, paragraph by paragraph, in a clear academic tone. Preserve EXACTLY and never translate or alter: LaTeX formulas (for example $x^2$, $$...$$, \\(...\\), \\[...\\]), markdown structure (headings, lists, tables, bold, italics, links), code, and technical symbols. Translate only the surrounding prose and keep terminology consistent. If a paragraph is already in ${LANGS[tgt]}, copy it unchanged.\nFormat: {"pairs":[{"ru":"original paragraph","en":"translation"}]}\n\nTEXT:\n${t}`;
+/* attributes for a text column: right-to-left for Arabic, taller lines for Chinese */
+const colA=(base,code,txt)=>{const ar=code==="ar"||(code==="auto"&&/[\u0600-\u06FF]/.test(txt)),zh=code==="zh"||(code==="auto"&&/[\u4e00-\u9fff]/.test(txt)),c=[base,ar?"text-right":"",zh?"leading-relaxed":""].filter(Boolean).join(" ");return (c?` class="${c}"`:"")+(ar?' dir="rtl"':"")+(code!=="auto"?` lang="${code}"`:"")};
+async function startRun(l){
+ const lang=S.tgt,src=S.src,n=l.chunks.length;
+ if(RUN.on){if(RUN.id===l.id&&RUN.lang===lang&&!RUN.stop)return;RUN.stop=true;while(RUN.on)await new Promise(r=>setTimeout(r,300))}
+ if(src!=="auto"&&src===lang){paintLec(l);return}
+ if(!lecAllowed(l)){upgradeModal("You have used your free lecture translation for this week. Pro translates unlimited lectures in all 7 languages.");paintLec(l);return}lecUse(l);
+ const arr=l.tr[lang]||(l.tr[lang]=new Array(n).fill(null));
+ RUN={id:l.id,lang,stop:false,on:true};l.err="";paintLec(l);
+ let nx=0;const pick=()=>{while(nx<n&&arr[nx])nx++;return nx<n?nx++:-1};
+ const w=async()=>{for(let i;!RUN.stop&&(i=pick())>=0;){let ok=false,er="";
+  for(let k=0;k<3&&!ok&&!RUN.stop;k++){try{const x=await aiJ(TP(l.chunks[i],src,lang),{kind:"translate",lecture:l.id});arr[i]=x.pairs&&x.pairs.length?x.pairs:[{ru:l.chunks[i],en:"(no translation returned)"}];ok=true;addXP(5);bump("tr")}catch(e){er=e.message;await new Promise(r=>setTimeout(r,1500*(k+1)))}}
+  if(!ok){if(!RUN.stop){l.err=er;RUN.stop=true}break}
+  save();paintLec(l)}};
+ await Promise.all([w(),w()]);RUN.on=false;
+ if(doneN(l,lang)===n){l.err="";addXP(20)}
+ save();paintLec(l)}
+function paintLec(l){if(view!=="tr"||sub.lv!==l.id||sub.tr!=="bi")return;const bar=$("#lbar");if(!bar)return;
+ const lang=S.tgt,n=l.chunks.length,a=l.tr[lang]||[],d=doneN(l,lang),run=RUN.on&&RUN.id===l.id&&RUN.lang===lang&&!RUN.stop,same=S.src!=="auto"&&S.src===lang;
+ bar.style.width=Math.round(d/n*100)+"%";
+ $("#lst").textContent=same?"Source and target language are the same. Pick a different target.":d===n?`Finished — all ${n} parts translated into ${LANGS[lang]} ✓`:run?`Translating into ${LANGS[lang]}… ${d} of ${n} parts`:l.err?`Stopped at ${d} of ${n}: ${l.err}`:d?`Paused at ${d} of ${n} parts (${LANGS[lang]})`:`Not translated into ${LANGS[lang]} yet`;
+ $("#lbt").innerHTML=same?"":d===n?'<button class="b" data-a="pdf">Export PDF</button><button class="b g" data-a="dl">Word (.doc)</button>':run?'<button class="b g" data-a="pause">Pause</button>':`<button class="b" data-a="go">${d?"Continue":"Translate into "+LANGS[lang]}</button>`;
+ const have=Object.keys(l.tr).filter(k=>l.tr[k].some(Boolean));$("#lbadge").textContent=have.length?"Saved translations: "+have.map(k=>LANGS[k]).join(" · "):"";
+ const bd=$("#lbody");bd.innerHTML=l.chunks.map((c,i)=>a[i]?a[i].map(p=>`<div class="bi" data-p="${i}"><div${colA("ru",S.src,p.ru)}>${esc(p.ru)}</div><div${colA("",lang,p.en)}>${esc(p.en)}</div></div>`).join(""):`<div class="bi wait" data-p="${i}"><div${colA("ru",S.src,c)}>${esc(c)}</div><div>…</div></div>`).join("");
+ if(d===n||d%4===0)mj(bd)}
+function dlLec(l){const h='<html><head><meta charset="utf-8"></head><body><h1>'+esc(l.title)+" ("+LANGS[S.tgt]+')</h1><table border="1" cellpadding="6">'+(l.tr[S.tgt]||[]).filter(Boolean).flat().map(p=>`<tr><td>${esc(p.ru)}</td><td${S.tgt==="ar"?' dir="rtl"':""}>${esc(p.en)}</td></tr>`).join("")+"</table></body></html>";saveFile(l.title+" ("+S.tgt+").doc",new Blob([h],{type:"application/msword"}))}
+function vRead(m,l){
+ const c=card(m,`<button class="b g" data-a="bk">← All lectures</button><h3 style="margin:12px 0 8px">${esc(l.title)} ${chip(l.sid,l.uid)}</h3><div class="bar big"><i id="lbar" style="width:0"></i></div><div class="mu" id="lst" style="margin:8px 0"></div><div id="lbt"></div><div class="mu small" id="lbadge"></div>`);
+ card(m,'<div id="lbody"></div>');
+ c.onclick=e=>{const a=(e.target.closest("[data-a]")||{dataset:{}}).dataset.a;if(a==="bk"){sub.lv=null;render()}else if(a==="pause"){RUN.stop=true;paintLec(l)}else if(a==="go"){startRun(l)}else if(a==="pdf"){exportLecture(l)}else if(a==="dl")dlLec(l)};
+ setLast({type:"lecture",id:l.id,lang:S.tgt});paintLec(l);
+ if(sub.part!=null){const p=sub.part;sub.part=null;setTimeout(()=>{const el=$(`[data-p="${p}"]`);if(el)el.scrollIntoView({block:"center"})},80)}}
+function vLec(m){
+ if(sub.lv){const l=S.lec.find(x=>x.id===sub.lv);if(l)return vRead(m,l);sub.lv=null}
+ const c=card(m,`<h3>New lecture</h3><input id="t" placeholder="Lecture title (e.g. Lecture 1: Combinatorics)"><textarea id="ru" placeholder="Paste the whole lecture here, or upload a file…" style="margin-top:10px"></textarea><label class="b g">Upload file<input id="f" type="file" accept=".pdf,.docx,.txt,.md,image/*" hidden></label><button class="b" id="go">Start translating</button><div id="o" class="mu"></div>`),o=$("#o",c);
+ $("#f",c).onchange=async e=>{const f=e.target.files[0];if(!f)return;o.textContent="Reading file…";try{const r=await readFile(f);let t=r.text;if(r.img){o.textContent="Reading the photo…";t=(await aiJ('Read ALL the text in the image, in order.\nFormat: {"text":""}',{images:[r.img]})).text}$("#ru",c).value=t;if(!$("#t",c).value)$("#t",c).value=f.name.replace(/\.[^.]+$/,"");o.textContent="Loaded. Press Start translating."}catch(x){o.textContent="Could not read that file: "+(x.message||"try pasting the text instead.")}};
+ $("#go",c).onclick=()=>{const t=$("#ru",c).value.trim().slice(0,80000);if(t.length<30)return alert("Paste or upload the lecture text first.");if(S.src!=="auto"&&S.src===S.tgt)return alert("Source and target language are the same. Pick a different target.");const ch=splitT(t,1200);const l={id:newId(),sid:S.f.s,uid:S.f.u,title:$("#t",c).value.trim()||"Lecture "+(S.lec.length+1),text:t,chunks:ch,tr:{},err:"",date:dstr(new Date())};S.lec.unshift(l);save();sub.lv=l.id;render();startRun(l)};
+ const ls=S.lec.filter(match);
+ if(!ls.length){card(m,'<div style="text-align:center;padding:14px"><div class="empty-ic">'+ic("book")+'</div><h3>No lectures here yet</h3><div class="mu">Paste your first lecture above. Translations are saved automatically.</div></div>');return}
+ const w=document.createElement("div");w.innerHTML=ls.map(l=>{const d=doneN(l),n=l.chunks.length,p=Math.round(d/n*100);return `<div class="card"><div class="row2"><div><b style="font-size:17px">${esc(l.title)}</b> ${chip(l.sid,l.uid)}<div class="mu">${d} of ${n} parts in ${LANGS[S.tgt]} · ${esc(l.date)}</div></div><div class="ring">${p}%</div></div><div class="bar big" style="margin:12px 0"><i style="width:${p}%"></i></div><button class="b" data-o="${l.id}">${d===n?"Read":d?"Continue":"Translate"}</button><button class="b g" data-x="${l.id}">Delete</button></div>`}).join("");m.append(w);
+ w.onclick=e=>{const b=e.target.closest("[data-o],[data-x]");if(!b)return;if(b.dataset.o){const l=S.lec.find(x=>x.id===b.dataset.o);sub.lv=l.id;render();if(doneN(l)<l.chunks.length&&!(S.src!=="auto"&&S.src===S.tgt))startRun(l)}else if(confirm("Delete this lecture and its translations?")){if(RUN.id===b.dataset.x)RUN.stop=true;S.lec=S.lec.filter(x=>x.id!==b.dataset.x);save();render()}}}
+function vGl(m){const k=key()+(S.tgt==="en"?"":"|"+S.tgt),t=S.terms[k]||[],TL=LANGS[S.tgt];
+ const c=card(m,`<button class="b" id="go">Find key terms</button>${t.length?'<button class="b g" id="mk">Make flashcards</button>':""}<div id="o" class="mu"></div>${t.length?`<table><tr><th>Term</th><th>${TL}</th><th>Meaning</th></tr>${t.map(z=>`<tr><td><b>${esc(z.ru)}</b>${spk(z.ru,detectLang(z.ru,S.src))}</td><td${colA("",S.tgt,z.en)}>${esc(z.en)}${spk(z.en,S.tgt)}</td><td${colA("",S.tgt,z.def)}>${esc(z.def)}</td></tr>`).join("")}</table>`:`<p class="mu">Key terms from your lectures appear here in ${TL} and are saved.</p>`}`),o=$("#o",c);
+ $("#go",c).onclick=ev=>{if(!need())return;run(ev.target,o,async()=>{o.textContent="Finding key terms…";const x=await aiJ(`List up to 20 difficult academic terms from this text. For each give the term as written, its translation into ${TL}, and a one-line explanation in ${TL}.\nFormat: {"terms":[{"ru":"term as written","en":"translation","def":"explanation"}]}\n\nTEXT:\n${mat().slice(0,5000)}`);const seen=new Set(t.map(z=>z.ru));S.terms[k]=t.concat((x.terms||[]).filter(z=>!seen.has(z.ru)));addXP(5);save();render()})};
+ if($("#mk",c))$("#mk",c).onclick=()=>{let n=0;t.forEach(z=>{if(!S.cards.some(x=>x.f===z.ru&&x.sid===S.f.s)){S.cards.unshift({id:newId(),sid:S.f.s,uid:S.f.u,f:z.ru,b:z.en+" — "+z.def});n++}});save();alert(n+" cards added to My cards (Exam Prep)")}}
+function vTr(m){
+ head(m,"Translate & Learn","Translate whole lectures between seven languages, keep them saved, and pick up where you left off.");filt(m,true);
+ tabs("tr",[["bi","Lectures"],["gl","Key terms"],["eli","Explain"],["qa","Ask"]],m);
+ if(sub.tr==="bi")return vLec(m);
+ if(sub.tr==="gl")return vGl(m);
+ if(sub.tr==="eli"){
+  const c=card(m,`<input id="q" placeholder="Optional: paste a formula, code or topic (or leave empty for the whole lecture)"><button class="b" id="go">Explain step by step</button><div id="o" class="out" style="margin-top:10px"></div>`);const o=$("#o",c);
+  $("#go",c).onclick=ev=>{if(!need())return;run(ev.target,o,async()=>{const q=$("#q",c).value.trim();o.textContent="Thinking…";await ai(`Explain like I am a complete beginner, in numbered steps, with a simple everyday example. For code or formulas, go line by line (formulas in LaTeX). ${q?"Explain this: "+q+"\nUse the lecture for context.":"Explain the main ideas of this lecture."}\n\nLECTURE:\n${mat()}`,{onText:({text})=>{o.textContent=text}})})}}
+ if(sub.tr==="qa"){
+  const c=card(m,`<div id="log"></div><div class="row" style="margin-top:8px"><input id="q" placeholder="Ask about your lecture notes…"><button class="b" id="go" style="flex:none">Ask</button></div>`);const lg=$("#log",c);
+  const paint=()=>{lg.innerHTML=chat.map(x=>`<p><b>${x.role==="user"?"You":"Tutor"}:</b> <span class="out">${esc(x.content)}</span></p>`).join("")};paint();mj(lg);
+  const send=()=>{const q=$("#q",c).value.trim();if(!q||!need())return;$("#q",c).value="";chat.push({role:"user",content:q});const a={role:"assistant",content:"…"};chat.push(a);paint();
+   run($("#go",c),lg,async()=>{const hist=chat.slice(0,-1).map(x=>x.role+": "+x.content).join("\n");await ai(`Answer the student's last question using the lecture notes. Keep it simple; write formulas in LaTeX.\n\nLECTURE:\n${mat()}\n\nCHAT:\n${hist}`,{cache:false,onText:({text})=>{a.content=text;paint()}})})};
+  $("#go",c).onclick=send;$("#q",c).onkeydown=e=>{if(e.key==="Enter")send()}}}
+
+/* ---------- Assignments & Worked Math ---------- */
+function vAs(m){
+ head(m,"Assignments","Assignment drafts and step-by-step worked mathematics.");filt(m);sub.as=sub.as||"a";
+ tabs("as",[["a","Assignment helper"],["w","Worked math"]],m);
+ if(sub.as==="w")return vMath(m);
+ const c=card(m,`<input id="t" placeholder="Assignment title"><textarea id="i" placeholder="Paste the instructions (Russian or English)…" style="margin-top:8px"></textarea><div class="row"><label>Deadline<input id="d" type="date"></label></div><button class="b" id="go">Break down & draft</button><div id="o" class="mu"></div>`);const o=$("#o",c);
+ $("#go",c).onclick=ev=>run(ev.target,o,async()=>{const ins=$("#i",c).value.trim();if(!ins)throw Error("Paste the instructions first.");o.textContent="Working on it…";
+  const r=await aiJ(`Break down this university assignment and solve or draft it step by step (labs use C or Python; give complete working code with comments when code is needed; math in LaTeX).\nFormat: {"requirements":["..."],"steps":[{"title":"","detail":""}],"solution":"the full draft answer or code","english":"simple explanation of the work in the study language","russian":"simple, basic Russian the student can say aloud to the professor (short sentences)"}\n\nASSIGNMENT:\n${ins}`);
+  const a={id:newId(),sid:S.f.s,uid:S.f.u,title:$("#t",c).value.trim()||"Assignment",date:$("#d",c).value,ins,r};S.assign.unshift(a);
+  if(a.date)S.items.push({id:a.id,sid:a.sid,name:[sj(a.sid)?.name,a.title].filter(Boolean).join(": "),type:"assignment",date:a.date});cache.as=a.id;save();render()});
+ const list=S.assign.filter(match),cur=list.find(a=>a.id===cache.as)||list[0];
+ if(list.length>1)card(m,"<b>Saved:</b> "+list.map(a=>`<button class="b g" data-a="${a.id}">${esc(a.title)}</button>`).join("")).onclick=e=>{if(e.target.dataset.a){cache.as=e.target.dataset.a;render()}};
+ if(!cur)return;const r=cur.r,L=x=>(x||[]).map(esc).join("</li><li>");
+ const rc=card(m,`<h3>${esc(cur.title)} ${chip(cur.sid,cur.uid)} ${cur.date?`<span class="mu">· due ${esc(cur.date)}</span>`:""}</h3><label class="chk"><input type="checkbox" id="adn" ${cur.done?"checked":""}><span>Mark as completed</span></label><b>Requirements</b><ul><li>${L(r.requirements)}</li></ul><b>Steps</b><ol>${(r.steps||[]).map(s=>`<li><b>${esc(s.title)}</b><br><span class="out">${esc(s.detail)}</span></li>`).join("")}</ol><b>Draft solution</b><div class="out" style="background:var(--bg);padding:10px;border-radius:8px;overflow:auto;font-family:ui-monospace,monospace;font-size:13px">${esc(r.solution)}</div><b>Simple explanation (${TN()})</b><p class="out">${esc(r.english)}</p><b>Простое объяснение (Russian)</b><p class="out">${esc(r.russian)}</p><button class="b" id="w">Download Word</button><button class="b g" id="p">Download PDF (print)</button><button class="b g" id="sv">Save to Notes</button>`);
+ const txt=`<h1>${esc(cur.title)}</h1><h3>Requirements</h3><ul><li>${L(r.requirements)}</li></ul><h3>Solution</h3><pre>${esc(r.solution)}</pre><h3>Explanation (${TN()})</h3><p>${esc(r.english)}</p><h3>Объяснение (Русский)</h3><p>${esc(r.russian)}</p>`;
+ $("#w",rc).onclick=()=>saveFile(cur.title+".doc",new Blob(['<html><head><meta charset="utf-8"></head><body>'+txt+"</body></html>"],{type:"application/msword"}));
+ $("#p",rc).onclick=()=>prt(rc);$("#adn",rc).onchange=e=>{cur.done=e.target.checked;save()};setLast({type:"assignment",id:cur.id});$("#sv",rc).onclick=()=>note(cur.title,r.solution+"\n\n"+r.english+"\n\n"+r.russian)}
+function vMath(m){
+ const c=card(m,`<textarea id="p" placeholder="Type or paste a math problem (Russian or English)…">${esc(cache.mp||"")}</textarea><label class="b g">Upload photo of problem<input id="f" type="file" accept="image/*" hidden></label><button class="b" id="go">Solve step by step</button><div id="o" class="mu"></div>`);const o=$("#o",c);let img=null;
+ $("#f",c).onchange=e=>{img=e.target.files[0];o.textContent=img?"Image ready: "+img.name:""};
+ $("#go",c).onclick=ev=>run(ev.target,o,async()=>{const t=$("#p",c).value.trim();if(!t&&!img)throw Error("Type a problem or upload a photo.");cache.mp=t;let opts={};if(img)opts.images=[img];
+  o.textContent="Solving…";
+  cache.mw=await aiJ(`Solve this math problem ${img?"(read it from the image) ":""}in clear numbered steps. For every step: "work" = the calculation in LaTeX WITHOUT delimiters, "rule" = the named rule/formula/theorem used, "why" = why we do this, in the study language, "ru" = one short simple Russian sentence to say at the board.\nFormat: {"problem":"problem text, math inside $...$","concept":"main concept","steps":[{"work":"","rule":"","why":"","ru":""}],"answer":"final answer in LaTeX without delimiters","ru_summary":"2-3 simple Russian sentences explaining the whole solution to a professor"}\n\nPROBLEM:\n${t}`,opts);cache.sp=null;render()});
+ const r=cache.mw;if(!r)return;
+ const rc=card(m,`<h3>Worked solution ${chip(S.f.s,S.f.u)}</h3><p class="out"><b>Problem:</b> ${esc(r.problem)}</p><p class="mu">Concept: ${esc(r.concept)}</p>${(r.steps||[]).map((s,i)=>`<div class="step"><b>Step ${i+1}</b><div class="out">\\[${esc(s.work)}\\]</div><div><b>Rule:</b> <span class="out">${esc(s.rule)}</span></div><div><b>Why:</b> <span class="out">${esc(s.why)}</span></div><div class="mu"><b>По-русски:</b> ${esc(s.ru)}</div></div>`).join("")}<p><b>Answer:</b> <span class="out">\\[${esc(r.answer)}\\]</span></p><p><b>Кратко по-русски:</b> <span class="out">${esc(r.ru_summary)}</span></p><button class="b" id="sim">Generate similar practice problem</button><button class="b g" id="sv">Save to Notes</button><button class="b g" id="p">Print / PDF</button><div id="o2" class="mu"></div>`);const o2=$("#o2",rc);
+ $("#sv",rc).onclick=()=>note("Math: "+(r.concept||"solution"),`${r.problem}\n\n`+r.steps.map((s,i)=>`${i+1}. $${s.work}$ — ${s.rule}. ${s.why}`).join("\n")+`\n\nAnswer: $${r.answer}$\n${r.ru_summary}`);
+ $("#p",rc).onclick=()=>prt(rc);
+ $("#sim",rc).onclick=ev=>run(ev.target,o2,async()=>{o2.textContent="Writing a new problem…";cache.sp=await aiJ(`Write ONE new practice problem testing exactly the same concept (${r.concept}) as: ${r.problem}\nUse different numbers, similar difficulty. Format: {"problem":"math inside $...$","hint":"one short hint","answer":"final answer","solution":"short numbered solution, math in $...$"}`);render()});
+ const s=cache.sp;if(s){const sc=card(m,`<h3>Practice problem</h3><p class="out">${esc(s.problem)}</p><details><summary>Hint</summary><p class="out">${esc(s.hint)}</p></details><details><summary>Answer & solution</summary><p class="out"><b>${esc(s.answer)}</b></p><p class="out">${esc(s.solution)}</p></details><button class="b g" id="ts">Solve this one step by step</button>`);$("#ts",sc).onclick=()=>{cache.mp=s.problem;cache.mw=null;cache.sp=null;render()}}}
+
+/* ---------- Exam Prep ---------- */
+const GEN={quiz:['{"items":[{"q":"","options":["","","",""],"answer":0,"why":""}]}',"8 multiple-choice questions (formulas in LaTeX)"],cards:['{"items":[{"front":"","back":""}]}',"12 flashcards (term or question on front, short answer on back)"],mock:['{"items":[{"q":"","a":""}]}',"6 mock exam questions with model answers"],oral:['{"items":[{"ru":"question in Russian","en":"same question in the study language","a_en":"simple answer in the study language","a_ru":"basic Russian answer to say aloud"}]}',"8 questions a professor might ask in an oral exam, with simple answers"]};
+function vEx(m){
+ head(m,"Exam Prep","Practice for the selected subject and unit.");filt(m);
+ tabs("ex",[["quiz","Quiz"],["cards","Flashcards"],["mock","Mock exam"],["oral","Oral defense"+(isPro()?"":" · Pro")],["cheat","Cheat sheet"],["mine","My cards"]],m);const k=sub.ex,ck=k+key();if(k==="mine")return vMine(m);
+ if(k==="cheat"){
+  const c=card(m,`<p class="mu">Compiles key formulas, definitions and code syntax from the selected unit (or whole subject).</p><button class="b" id="go">${cache[ck]?"Regenerate":"Generate"} cheat sheet</button><div id="o" class="mu"></div>`),o=$("#o",c);
+  $("#go",c).onclick=ev=>{if(!need())return;run(ev.target,o,async()=>{o.textContent="Compiling…";cache[ck]=await aiJ(`Compile a compact exam cheat sheet from the material: all key formulas (LaTeX, inside $...$), definitions, rules and code syntax, grouped under short headings, one line per item.\nFormat: {"title":"","sections":[{"h":"","items":[""]}]}\n\nMATERIAL:\n${mat()}`);render()})};
+  const r=cache[ck];if(!r)return;
+  const body=r.sections.map(s=>`<h3>${esc(s.h)}</h3><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join(""),t=(sj(S.f.s)?.name||"")+" "+(un(S.f.u)?.name||"")+" "+(r.title||"Cheat sheet");
+  const sc=card(m,`<h2>${esc(t)}</h2>${body}<button class="b" id="p">Export PDF</button><button class="b g" id="sv">Save to Notes</button>`);
+  $("#p",sc).onclick=()=>{if(needPro("PDF export"))printSheet(sheetHead(t,"Cheat sheet")+'<div class="sh-c">'+body+"</div>"+sheetFoot(),t)};$("#sv",sc).onclick=()=>note(t,r.sections.map(s=>s.h+"\n"+s.items.join("\n")).join("\n\n"));
+  return}
+ const c=card(m,`<button class="b" id="go">${cache[ck]?"Regenerate":"Generate"}</button><div id="o" class="mu"></div><div id="v"></div>`),o=$("#o",c),v=$("#v",c);
+ $("#go",c).onclick=ev=>{if(k==="oral"&&!needPro("Oral Defense prep"))return;if(!need())return;run(ev.target,o,async()=>{o.textContent="Generating…";const r=await aiJ(`From the material, create ${GEN[k][1]}. Format: ${GEN[k][0]}\n\nMATERIAL:\n${mat()}`,{kind:k==="oral"?"oral":undefined});cache[ck]=r.items;cache.i=0;render()})};
+ const it=cache[ck];if(!it)return;
+ if(k==="quiz"){let okc=0,dn=0;v.innerHTML=it.map((x,n)=>`<div style="margin:14px 0"><b>${n+1}. ${esc(x.q)}</b>${x.options.map((op,j)=>`<button class="opt" data-n="${n}" data-j="${j}">${esc(op)}</button>`).join("")}<div class="mu" id="w${n}"></div></div>`).join("")+'<p id="sc"></p>';
+  v.onclick=e=>{const b=e.target.closest(".opt");if(!b||b.parentNode.dataset.d)return;b.parentNode.dataset.d=1;const n=+b.dataset.n,j=+b.dataset.j,x=it[n];b.classList.add(j===x.answer?"ok":"no");if(j===x.answer){okc++;addXP(10);forgive(x)}else miss(x);b.parentNode.querySelectorAll(".opt")[x.answer].classList.add("ok");$("#w"+n,v).textContent=x.why;mj(v);
+   if(++dn===it.length){const p=Math.round(okc/it.length*100);(S.scores[S.f.s]=S.scores[S.f.s]||[]).push(p);bump("quiz");$("#sc",v).textContent=`Done! Score: ${okc}/${it.length} (${p}%) — saved to your readiness bar.`}}}
+ if(k==="cards"){const i=cache.i%it.length;v.innerHTML=`<div class="card fc" id="fc">${esc(it[i].front)}</div><div class="mu">Card ${i+1}/${it.length} — tap to flip</div><button class="b g" id="pv">Back</button><button class="b" id="nx">Next</button><button class="b g" id="svc">Save all to My cards</button><button class="b g" id="anki">Anki CSV</button><button class="b g" id="pdfc">Print sheet</button>`;let f=0;$("#fc",v).onclick=()=>{f=!f;$("#fc",v).textContent=f?it[i].back:it[i].front;mj(v)};$("#nx",v).onclick=()=>{cache.i=i+1;render()};$("#anki",v).onclick=()=>{if(needPro("Anki export"))exportAnki(it.map(x=>({f:x.front,b:x.back,tag:sj(S.f.s)?sj(S.f.s).name:""})),"studybridge-flashcards")};$("#pdfc",v).onclick=()=>{if(needPro("PDF export"))printCards(it.map(x=>({f:x.front,b:x.back})),"Flashcards")};$("#svc",v).onclick=()=>{it.forEach(x=>S.cards.unshift({id:newId(),sid:S.f.s,uid:S.f.u,f:x.front,b:x.back}));save();alert(it.length+" cards saved to My cards")};$("#pv",v).onclick=()=>{cache.i=i+it.length-1;render()}}
+ if(k==="mock")v.innerHTML=it.map(x=>`<details style="margin:10px 0"><summary><b>${esc(x.q)}</b></summary><p class="out">${esc(x.a)}</p></details>`).join("");
+ if(k==="oral")v.innerHTML=it.map(x=>`<details style="margin:10px 0"><summary><b>${esc(x.ru)}</b>${spk(x.ru,"ru")} <span class="mu">${esc(x.en)}</span></summary><p class="out"><b>${TN()}:</b> ${esc(x.a_en)}${spk(x.a_en,S.tgt)}</p><p class="out"><b>По-русски:</b> ${esc(x.a_ru)}${spk(x.a_ru,"ru")}</p></details>`).join("")}
+
+/* ---------- Notes ---------- */
+function vNt(m){
+ head(m,"Saved Notes","Everything you saved, filtered by subject and unit.");filt(m);
+ const c=card(m,`<input id="t" placeholder="Title"><textarea id="b" placeholder="Note… (use $x^2$ for formulas)" style="margin-top:8px"></textarea><button class="b" id="add">Save note</button>`);
+ $("#add",c).onclick=()=>{const b=$("#b",c).value.trim();if(!b)return;S.notes.unshift({id:newId(),title:$("#t",c).value.trim()||"Note",body:b,sid:S.f.s,uid:S.f.u,date:dstr(new Date())});save();render()};
+ const l=S.notes.filter(match);if(!l.length)card(m,'<span class="mu">No notes here yet.</span>');
+ l.forEach(n=>{const k=card(m,`<h3>${esc(n.title)} ${chip(n.sid,n.uid)} <span class="mu">· ${esc(n.date)}</span></h3><div class="out">${esc(n.body)}</div><button class="b g" data-x="${n.id}">Delete</button>`);k.onclick=e=>{if(e.target.dataset.x){S.notes=S.notes.filter(z=>z.id!==e.target.dataset.x);save();render()}}})}
+function splitT(t,n=1400){const o=[];let c="";t.split(/(?<=[.!?…؟])\s+|(?<=[。！？])|\n+/).forEach(s=>{if(c&&(c+" "+s).length>n){o.push(c);c=s}else c=c?c+" "+s:s});if(c)o.push(c);return o.length?o:[t]}
+function vMine(m){
+ const a=card(m,`<div class="row"><input id="f" placeholder="Front (term or question)"><input id="b" placeholder="Back (answer)"></div><button class="b" id="add">Add card</button><button class="b g" id="rv">Review cards</button><button class="b g" id="ank">Anki CSV</button><button class="b g" id="prc">Print sheet</button>`);
+ const l=S.cards.filter(match);
+ $("#add",a).onclick=()=>{const f=$("#f",a).value.trim(),b=$("#b",a).value.trim();if(!f||!b)return;S.cards.unshift({id:newId(),sid:S.f.s,uid:S.f.u,f,b});save();render()};
+ $("#rv",a).onclick=()=>{if(!l.length)return alert("Add some cards first.");setLast({type:"cards",sid:S.f.s,uid:S.f.u,force:1});cache.rv={flip:false,list:l.slice().sort(()=>Math.random()-.5)};render()};
+ $("#ank",a).onclick=()=>{if(!l.length)return toast("Add some cards first.");if(needPro("Anki export"))exportAnki(l.map(c=>({f:c.f,b:c.b,tag:sj(c.sid)?sj(c.sid).name:""})),"my-cards")};
+ $("#prc",a).onclick=()=>{if(!l.length)return toast("Add some cards first.");if(needPro("PDF export"))printCards(l.map(c=>({f:c.f,b:c.b})),"My flashcards")};
+ const rv=cache.rv;
+ if(rv){const c=card(m,rv.list.length?`<div class="card fc" id="fc">${esc(rv.flip?rv.list[0].b:rv.list[0].f)}</div><div class="mu">${rv.list.length} left — tap the card to flip</div><button class="b" id="ok">Got it</button><button class="b g" id="ag">Again</button><button class="b g" id="st">Stop</button>`:`<h3>All cards reviewed</h3><button class="b g" id="st">Close</button>`);
+  const fc=$("#fc",c);if(fc)fc.onclick=()=>{rv.flip=!rv.flip;render()};
+  const nx=g=>{const x=rv.list.shift();if(g){addXP(2);bump("cards")}else rv.list.push(x);rv.flip=false;render()};
+  if($("#ok",c))$("#ok",c).onclick=()=>nx(true);if($("#ag",c))$("#ag",c).onclick=()=>nx(false);$("#st",c).onclick=()=>{cache.rv=null;render()}}
+ if(!l.length)card(m,'<span class="mu">No cards here yet. Add your own above.</span>');
+ l.forEach(x=>{card(m,`${chip(x.sid,x.uid)} <b>${esc(x.f)}</b><br><span class="mu">${esc(x.b)}</span><br><button class="b g" data-d="${x.id}">Delete</button>`).onclick=e=>{if(e.target.dataset.d){S.cards=S.cards.filter(z=>z.id!==e.target.dataset.d);save();render()}}})}
+
+
+/* ---------- routing, XP, daily plan, sync (v5) ---------- */
+const ROUTES={dash:"/dashboard",sj:"/subjects",tr:"/translate",as:"/assignments",ex:"/exam-prep",nt:"/notes"};
+const pathView=p=>Object.keys(ROUTES).find(k=>ROUTES[k]===p.replace(/\/+$/,""))||"dash";
+function go(v){view=v;if(location.pathname!==ROUTES[v])history.pushState({v},"",ROUTES[v]);render()}
+window.addEventListener("popstate",()=>route());
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.append(t);setTimeout(()=>t.remove(),4500)}
+window.studybridgeDiag=async()=>{try{await callAI("Reply with exactly: OK",false);console.info("[StudyBridge] AI reachable via",lastProvider)}catch(e){console.error("[StudyBridge] AI check failed:",e.message)}};
+
+const streak=()=>{const s=S.st;if(!s)return 0;const t=dstr(new Date()),y=dstr(new Date(Date.now()-864e5));return s.last===t||s.last===y?s.n:0};
+const dailyXP=()=>S.xl[dstr(new Date())]||0;
+function addXP(n,plan){const t=dstr(new Date());S.xp=Math.max(0,(S.xp||0)+n);if(plan)S.xl[t]=Math.max(0,(S.xl[t]||0)+n);
+ if(n>0){const st=S.st||{n:0,last:""};if(st.last!==t){st.n=st.last===dstr(new Date(Date.now()-864e5))?st.n+1:1;st.last=t}S.st=st}
+ save();const e=$("#stats");if(e)e.innerHTML=statsHTML()}
+const syncHTML=()=>{const m={saved:["check","All changes saved"],saving:["sync","Saving…"],offline:["cloudoff","Offline · will retry"],local:["device","Saved on this device"]},[i,t]=m[Sync.st]||m.local;return ic(i)+"<span>"+t+"</span>"};
+const statsHTML=()=>{const g=Math.min(50,dailyXP()),p=Math.round(g/50*100);
+ return `<div class="pills"><span class="st fire" title="Day streak">${ic("flame")}${streak()}<span class="lbl"> day streak</span></span><span class="st xp" title="Total XP">${ic("star")}${S.xp||0}<span class="lbl"> XP</span></span></div><div class="goal"><div class="mu small">Daily goal · ${g} of 50 XP</div><div class="bar"><i style="width:${p}%;background:var(--hi)"></i></div></div><div class="tail"><span class="sync">${syncHTML()}</span>${U&&!isPro()?`<button class="pill" id="up" type="button" title="Upgrade to Pro">${ic("zap")}<span>Upgrade<span class="lbl"> to Pro</span></span></button>`:""}${U?`<button class="st acc" id="acc" aria-label="Account">${ic("user")}<span class="lbl">Account</span></button>`:""}</div>`};
+
+/* daily checklist: ticks itself when you do the activity, or tick it by hand */
+const DP=[{k:"tr",t:"Translate 1 lecture section",xp:15},{k:"cards",t:"Review 10 flashcards",xp:15,n:10},{k:"quiz",t:"Complete 1 practice quiz",xp:20}];
+const dp=()=>{const t=dstr(new Date());if(!S.dp||S.dp.date!==t)S.dp={date:t,c:{tr:0,cards:0,quiz:0},done:{}};return S.dp};
+function bump(k){const d=dp(),it=DP.find(x=>x.k===k);d.c[k]++;if(!d.done[k]&&d.c[k]>=(it.n||1)){d.done[k]=1;addXP(it.xp,true)}else save()}
+function togglePlan(k,on){const d=dp(),it=DP.find(x=>x.k===k);if(on&&!d.done[k]){d.done[k]=1;addXP(it.xp,true)}else if(!on&&d.done[k]){delete d.done[k];addXP(-it.xp,true)}save()}
+
+/* where the learner stopped */
+function setLast(o){const L=S.last;if(L&&L.type===o.type&&L.id===o.id&&L.lang===o.lang&&L.sid===o.sid&&L.uid===o.uid&&!o.force)return;S.last={...o,t:Date.now()};save()}
+let scT=null;window.addEventListener("scroll",()=>{if(view!=="tr"||!sub.lv||!S.last||S.last.type!=="lecture"||S.last.id!==sub.lv)return;clearTimeout(scT);scT=setTimeout(()=>{const r=[...document.querySelectorAll("#lbody [data-p]")].find(e=>e.getBoundingClientRect().top>60);if(r&&S.last.part!==+r.dataset.p){S.last.part=+r.dataset.p;save()}},600)},{passive:true});
+function lastTarget(){
+ const lec=(l,lang,part)=>{const n=l.chunks.length,d=doneN(l,lang),p=Math.min(part!=null?part:Math.max(d-1,0),n-1);return{title:l.title,chip:chip(l.sid,l.uid),sub:`Part ${p+1} of ${n} · ${LANGS[lang]} · ${d} translated`,pct:Math.round(d/n*100),o:{type:"lecture",id:l.id,lang,part:p}}};
+ const L=S.last;
+ if(L&&L.type==="lecture"){const l=S.lec.find(x=>x.id===L.id);if(l)return lec(l,LANGS[L.lang]?L.lang:S.tgt,L.part)}
+ if(L&&L.type==="assignment"){const a=S.assign.find(x=>x.id===L.id);if(a)return{title:a.title,chip:chip(a.sid,a.uid),sub:"Assignment"+(a.date?" · due "+a.date:"")+(a.done?" · completed":""),pct:null,o:L}}
+ if(L&&L.type==="cards"){const n=S.cards.filter(c=>(!L.sid||c.sid===L.sid)&&(!L.uid||c.uid===L.uid)).length;return{title:"Flashcard deck",chip:chip(L.sid,L.uid),sub:n+" card"+(n===1?"":"s")+" to review",pct:null,o:L}}
+ const l=S.lec.find(x=>doneN(x)<x.chunks.length);return l?lec(l,S.tgt):null}
+function resume(L){
+ if(L.type==="lecture"){const l=S.lec.find(x=>x.id===L.id);if(!l)return;S.f={s:l.sid||"",u:l.uid||""};S.tgt=L.lang||S.tgt;sub.tr="bi";sub.lv=l.id;sub.part=L.part;go("tr");if(doneN(l,S.tgt)<l.chunks.length&&!(S.src!=="auto"&&S.src===S.tgt))startRun(l)}
+ else if(L.type==="assignment"){const a=S.assign.find(x=>x.id===L.id);if(!a)return;S.f={s:a.sid||"",u:a.uid||""};cache.as=a.id;sub.as="a";go("as")}
+ else if(L.type==="cards"){S.f={s:L.sid||"",u:L.uid||""};sub.ex="mine";go("ex")}}
+
+/* quiz mistakes -> "Needs review" */
+const mkey=x=>(S.f.s||"")+"|"+(S.f.u||"")+"|"+String(x.q).slice(0,120);
+function miss(x){const k=mkey(x),o=S.miss[k]||{q:x.q,a:x.options[x.answer],why:x.why||"",sid:S.f.s,uid:S.f.u,n:0};o.n++;o.t=Date.now();S.miss[k]=o;const ks=Object.keys(S.miss);if(ks.length>30)ks.sort((a,b)=>S.miss[a].t-S.miss[b].t).slice(0,ks.length-30).forEach(z=>delete S.miss[z])}
+function forgive(x){delete S.miss[mkey(x)]}
+function reviewConcept(k){const x=S.miss[k];if(!x)return;
+ const o=modal(`<h3>Review concept</h3><p>${esc(x.q)}</p><p><b>Correct answer:</b> ${esc(x.a)}</p><p class="mu">${esc(x.why||"")}</p><div id="ex" class="out"></div><div id="em" class="mu"></div><p><button class="b" data-r="ex">Explain simply</button><button class="b g" data-r="ok">I understand this</button><button class="b g" data-r="pr">Practice this subject</button></p>`);mj(o);
+ o.addEventListener("click",e=>{const r=e.target.closest("[data-r]");if(!r)return;const a=r.dataset.r;
+  if(a==="ok"){delete S.miss[k];save();o.remove();render()}
+  else if(a==="pr"){S.f={s:x.sid||"",u:x.uid||""};sub.ex="quiz";chat=[];o.remove();go("ex")}
+  else{const out=$("#ex",o),em=$("#em",o);run(r,em,async()=>{em.textContent="Thinking…";await ai(`Explain this concept to a beginner in numbered steps with one simple example, then give one similar practice question with its answer.\nQUESTION: ${x.q}\nCORRECT ANSWER: ${x.a}\nNOTES: ${x.why||""}\n\nCOURSE MATERIAL (for context):\n${mat().slice(0,3000)}`,{onText:({text})=>{out.textContent=text}});em.textContent="";mj(out)})}})}
+
+/* storage layer: browser first, cloud (Supabase table user_state) when signed in */
+const Sync={st:"local",tm:null,busy:false,
+ on(){return !!(sb&&U)},
+ set(s){this.st=s;document.querySelectorAll(".sync").forEach(e=>{e.innerHTML=syncHTML()})},
+ queue(){if(!this.on())return;clearTimeout(this.tm);this.set("saving");this.tm=setTimeout(()=>this.push(),2500)},
+ fail(e){const t=String((e&&(e.message||e.code))||e);this.set(/relation|does not exist|PGRST|permission|policy|schema|not found|404|401|403/i.test(t)?"local":"offline");if(this.st==="offline")this.tm=setTimeout(()=>this.push(),30000)},
+ async push(force){if(!this.on()||(this.busy&&!force))return;this.busy=true;const v=S._v||Date.now();
+  try{const {error}=await sb.from("user_state").upsert({user_id:U.id,data:S,updated_at:new Date(v).toISOString()});if(error)throw error;this.set("saved")}catch(e){this.fail(e)}
+  this.busy=false;if((S._v||0)>v&&this.st==="saved")this.queue()},
+ async pull(){if(!this.on())return this.set("local");this.set("saving");
+  try{const {data,error}=await sb.from("user_state").select("data,updated_at").eq("user_id",U.id).maybeSingle();if(error)throw error;
+   if(data&&Date.parse(data.updated_at)>(S._v||0)){S=Object.assign(defaults(),data.data);migrate();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}this.set("saved");render()}else await this.push(true)}
+  catch(e){this.fail(e)}}};
+
+/* focus timer: a subject is required; finishing awards XP and adds to that subject's focus time */
+let T={left:1500,end:0,run:false,sid:""};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const focusMin=(sid,days=7)=>{let s=0;for(let i=0;i<days;i++)s+=S.log[sid+"|"+dstr(new Date(Date.now()-i*864e5))]||0;return s};
+setInterval(()=>{if(!T.run)return;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));const e=$("#tm");if(e)e.textContent=fmt(T.left);
+ if(T.left<=0){T.run=false;T.left=1500;const k=T.sid+"|"+dstr(new Date());S.log[k]=(S.log[k]||0)+25;addXP(25);toast("Session complete · +25 XP · 25 min added to "+(sj(T.sid)?sj(T.sid).name:"your subject"));if(view==="dash")render()}},1000);
+
+/* ---------- plans, gating, audio, exports, public routing (v6) ---------- */
+const PRICING={pro:{name:"Pro Student Plan"},cram:{name:"Exam Cram Pass"}};
+const FREE_LECTURES=1;
+let PLAN={plan:"free",until:null},NEXT=null;
+const planActive=()=>{const n=Date.now(),u=PLAN.until?Date.parse(PLAN.until):null;return(PLAN.plan==="pro"&&(!u||u>n))||(PLAN.plan==="cram"&&!!u&&u>n)};
+const isPro=()=>!CFG.supabaseUrl||planActive();                 // with accounts switched off (local dev) nothing is gated
+const planName=()=>planActive()?PRICING[PLAN.plan].name:"Free Plan";
+const repaintStats=()=>{const e=$("#stats");if(e)e.innerHTML=statsHTML()};
+async function loadPlan(){
+ if(!sb||!U)return;
+ try{const {data}=await sb.from("entitlements").select("plan,pro_until").eq("user_id",U.id).maybeSingle();PLAN=data?{plan:data.plan,until:data.pro_until}:{plan:"free",until:null}}catch(e){PLAN={plan:"free",until:null}}
+ repaintStats();
+ let it=null;try{it=sessionStorage.getItem("sb_intent");sessionStorage.removeItem("sb_intent")}catch(e){}
+ if(it&&!planActive())upgradeModal(it==="cram"?"You chose the Exam Cram Pass.":"You chose the Pro Student Plan.")}
+
+/* weekly free allowance: distinct lectures translated this ISO week */
+const weekKey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=t.getUTCFullYear();return y+"-W"+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,"0")};
+const usedLec=()=>{if(S.usage.wk!==weekKey())S.usage={wk:weekKey(),lec:[]};return S.usage.lec};
+const lecAllowed=l=>isPro()||usedLec().includes(l.id)||usedLec().length<FREE_LECTURES;
+function lecUse(l){const a=usedLec();if(!a.includes(l.id)){a.push(l.id);save()}}
+
+/* upgrade prompt + checkout hand-off */
+function upgradeModal(why){
+ const o=modal(`<h3>Upgrade to Pro</h3>${why?`<p class="mu">${esc(why)}</p>`:""}<ul class="ticks"><li>Unlimited translations in all 7 languages</li><li>Oral Defense exam prep</li><li>Audio pronunciation</li><li>PDF and Anki export</li></ul>
+ <div class="row"><div class="card" style="margin:0"><b>Pro Student Plan</b><div class="amt">$7<small>/mo</small></div><div class="mu small">Cancel any time.</div><button class="b go" data-buy="pro">Get Pro</button></div>
+ <div class="card" style="margin:0"><b>Exam Cram Pass</b><div class="amt">$15<small> one-time</small></div><div class="mu small">30 days of Pro. No renewal.</div><button class="b g" data-buy="cram">Get the pass</button></div></div>
+ <p class="mu small" id="um"></p><p class="mu small"><a class="lnk" href="/refund" target="_blank" rel="noopener">Refund Policy</a></p>`);
+ o.addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(b)buy(b.dataset.buy,o)})}
+function buy(plan,o){
+ const url=CFG.checkout[plan];
+ if(url){const u=new URL(url);if(U){u.searchParams.set("prefilled_email",U.email);u.searchParams.set("client_reference_id",U.id)}window.open(u.toString(),"_blank","noopener");return}
+ $("#um",o).innerHTML=`Paid plans open in January. <a class="lnk" href="mailto:${esc(LEGAL.email)}?subject=${encodeURIComponent("StudyBridge "+PRICING[plan].name+" - notify me")}">Email us to join the waiting list.</a>`}
+const needPro=f=>{if(isPro())return true;upgradeModal(f+" is a Pro feature.");return false};
+function planBlock(){
+ if(planActive()){const d=PLAN.until?Math.max(0,Math.ceil((Date.parse(PLAN.until)-Date.now())/864e5)):null;
+  return `<div class="plan"><b>${planName()}</b><div class="mu small">${PLAN.plan==="cram"?d+" day"+(d===1?"":"s")+" left. One-time pass, no renewal.":"Unlimited translations, Oral Defense, audio and exports."}</div><button class="b g" data-a="bill">${PLAN.plan==="cram"?"Switch to Pro":"Manage billing"}</button></div>`}
+ const u=usedLec().length;
+ return `<div class="plan"><b>Free Plan</b><div class="mu small">${u} of ${FREE_LECTURES} weekly lecture translations used</div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,u/FREE_LECTURES*100)}%"></i></div><button class="b go" data-a="up">Upgrade to Pro</button></div>`}
+
+/* audio pronunciation (Web Speech API) */
+const VOICE={en:"en-US",ru:"ru-RU",zh:"zh-CN",fr:"fr-FR",es:"es-ES",ar:"ar-SA",pt:"pt-PT"};
+const detectLang=(t,pref)=>/[\u0400-\u04FF]/.test(t)?"ru":/[\u0600-\u06FF]/.test(t)?"ar":/[\u4e00-\u9fff]/.test(t)?"zh":(pref&&pref!=="auto"?pref:"en");
+const spk=(t,code)=>`<button class="spk" type="button" data-say="${esc(t)}" data-lang="${code}" title="Listen" aria-label="Listen to pronunciation">${ic("speaker")}</button>`;
+function speak(text,code){
+ if(!needPro("Audio pronunciation"))return;
+ const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast("Your browser cannot play speech.");
+ ss.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\$\$?[^$]+\$\$?/g," formula ")),vs=ss.getVoices();u.lang=VOICE[code]||"en-US";
+ const v=vs.find(x=>x.lang.replace("_","-")===u.lang)||vs.find(x=>x.lang.toLowerCase().startsWith(code));
+ if(v)u.voice=v;else if(vs.length)toast("No "+LANGS[code]+" voice is installed on this device.");
+ u.rate=.9;ss.speak(u)}
+
+/* exports: print-ready sheets (formulas rendered) and Anki CSV */
+const sheetHead=(title,sub)=>`<header class="sh"><div class="sh-b">${ic("mark")}StudyBridge</div><h1>${esc(title)}</h1><div class="sh-s">${esc(sub)}</div></header>`;
+const sheetFoot=()=>`<footer class="sh-f">Made with StudyBridge · © ${YEAR} ${BRAND}</footer>`;
+async function printSheet(inner,title){
+ document.querySelectorAll("#printArea").forEach(e=>e.remove());
+ const a=document.createElement("div");a.id="printArea";a.innerHTML=inner;document.body.append(a);document.body.classList.add("printing");
+ try{if(window.MathJax&&MathJax.typesetPromise)await MathJax.typesetPromise([a])}catch(e){}
+ const old=document.title,done=()=>{document.body.classList.remove("printing");a.remove();document.title=old;window.removeEventListener("afterprint",done)};
+ document.title=title;window.addEventListener("afterprint",done);window.print()}
+function exportLecture(l){
+ if(!needPro("PDF export"))return;
+ const rows=(l.tr[S.tgt]||[]).filter(Boolean).flat(),from=S.src==="auto"?"Original":LANGS[S.src];
+ if(!rows.length)return toast("Translate something first.");
+ printSheet(sheetHead(l.title,`${from} → ${LANGS[S.tgt]} · ${l.date}`)+`<table class="sh-t"><thead><tr><th>${from}</th><th>${LANGS[S.tgt]}</th></tr></thead><tbody>${rows.map(p=>`<tr><td${colA("",S.src,p.ru)}>${esc(p.ru)}</td><td${colA("",S.tgt,p.en)}>${esc(p.en)}</td></tr>`).join("")}</tbody></table>`+sheetFoot(),l.title)}
+function printCards(cards,title){
+ if(!cards.length)return toast("No cards to export.");
+ printSheet(sheetHead(title,cards.length+" cards")+`<table class="sh-t"><thead><tr><th>Front</th><th>Back</th></tr></thead><tbody>${cards.map(c=>`<tr><td>${esc(c.f)}</td><td>${esc(c.b)}</td></tr>`).join("")}</tbody></table>`+sheetFoot(),title)}
+const ankiMath=t=>String(t).replace(/\$\$([\s\S]+?)\$\$/g,"\\[$1\\]").replace(/\$([^$\n]+?)\$/g,"\\($1\\)");
+const csvCell=v=>'"'+String(v).replace(/"/g,'""')+'"';
+function exportAnki(cards,name){
+ if(!cards.length)return toast("No cards to export.");
+ const csv="\ufeff"+cards.map(c=>[ankiMath(c.f),ankiMath(c.b),(c.tag||"").replace(/\s+/g,"_")].map(csvCell).join(",")).join("\r\n");
+ saveFile(name+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));toast("Saved. In Anki: File → Import, then tick “Allow HTML in fields”.")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;e.preventDefault();e.stopPropagation();speak(b.dataset.say,b.dataset.lang)});
+document.addEventListener("click",e=>{if(e.target.closest("#up"))upgradeModal("")});
+
+/* select tooltips (long course names are clipped with an ellipsis) */
+const tipSel=s=>{const o=s.options[s.selectedIndex];s.title=o?o.text:""};
+const tipAll=()=>document.querySelectorAll("select").forEach(s=>{tipSel(s);[...s.options].forEach(x=>{x.title=x.text})});
+document.addEventListener("change",e=>{if(e.target.tagName==="SELECT")tipSel(e.target)});
+
+/* public pages: client-side links + routing by URL and sign-in state */
+const fillIcons=()=>document.querySelectorAll("[data-ic]").forEach(e=>{e.outerHTML=ic(e.dataset.ic)});
+function navTo(href){const u=new URL(href,location.origin);if(u.pathname+u.search!==location.pathname+location.search)history.pushState({},"",u.pathname+u.search);route()}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-link]");if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();navTo(a.getAttribute("href"))});
+function route(){
+ const p=location.pathname.replace(/\/+$/,"")||"/";
+ try{const pl=new URLSearchParams(location.search).get("plan");if(pl==="pro"||pl==="cram")sessionStorage.setItem("sb_intent",pl)}catch(e){}
+ if(U){view=p==="/"||p==="/login"||p==="/signup"?"dash":pathView(p);return render()}
+ if(!CFG.supabaseUrl){if(p==="/"||p==="/login"||p==="/signup")return showLanding();view=pathView(p);gate(false);return render()}
+ if(p==="/")return showLanding();
+ if(p==="/signup")return showAuth("up");
+ if(p==="/login")return showAuth("in");
+ NEXT=p;showAuth("in")}
+
+/* ---------- accounts (Supabase Auth) ---------- */
+let sb=null,U=null,recovering=false,capTok="",capId=null;
+const gate=on=>{document.body.dataset.screen=on?"auth":"app"};
+const showLanding=()=>{document.body.dataset.screen="landing";fillIcons()};
+const mailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)&&e.length<=254;
+function enter(user){
+ if(U&&U.id===user.id)return;
+ U=user;SKEY="sb1:"+user.id;
+ const old=localStorage.getItem("sb1");if(old&&!localStorage.getItem(SKEY)){localStorage.setItem(SKEY,old);localStorage.removeItem("sb1")}
+ RUN.stop=true;cache={};chat=[];sub={tr:"bi",ex:"quiz"};view=pathView(NEXT||location.pathname);NEXT=null;loadState();const tl=user.user_metadata&&user.user_metadata.target_lang;if(LANGS[tl]&&!S._v){S.defTgt=S.tgt=tl}gate(false);render();Sync.pull();loadPlan()}
+function leave(){U=null;SKEY="sb1";S=defaults();RUN.stop=true;PLAN={plan:"free",until:null};try{history.replaceState({},"","/")}catch(e){}showLanding()}
+const pwScore=p=>(p.length>=12)+(p.length>=16)+(/[a-z]/.test(p)&&/[A-Z]/.test(p))+(/\d/.test(p)&&/[^\w\s]/.test(p));
+async function pwIssue(p,email){
+ const n=(email.split("@")[0]||"").toLowerCase();
+ if(p.length<12)return"Use at least 12 characters.";
+ if(p.length>72)return"Use at most 72 characters.";
+ if(/^(.)\1+$/.test(p))return"That password is too simple.";
+ if(n.length>=4&&p.toLowerCase().includes(n))return"Do not use your email name inside your password.";
+ try{const h=[...new Uint8Array(await crypto.subtle.digest("SHA-1",new TextEncoder().encode(p)))].map(c=>c.toString(16).padStart(2,"0")).join("").toUpperCase(),r=await fetch("https://api.pwnedpasswords.com/range/"+h.slice(0,5),{headers:{"Add-Padding":"true"}});
+  if(r.ok){const hit=(await r.text()).split("\n").find(l=>l.startsWith(h.slice(5)));if(hit&&parseInt(hit.split(":")[1])>0)return"This password appeared in a known data breach. Choose a different one."}}catch(e){}
+ return""}
+const loadTS=()=>loadTS.p||(loadTS.p=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js";s.onload=ok;s.onerror=no;document.head.append(s)}));
+function mountCap(){capTok="";const c=$("#cap");if(!c||!CFG.turnstileKey)return;loadTS().then(()=>{capId=turnstile.render("#cap",{sitekey:CFG.turnstileKey,callback:t=>capTok=t,"expired-callback":()=>capTok=""})}).catch(()=>{c.textContent="Security check could not load."})}
+function showAuth(mode="in",msg="",kind="err",email=""){
+ gate(true);const a=$("#auth");a.dataset.mode=mode;
+ const ap=mode==="up"?"/signup":"/login";if(!location.hash&&location.pathname!==ap)history.replaceState({},"",ap);
+ const fl=(n,l,t,ac,x="")=>`<label class="fl">${l}<span class="pw"><input name="${n}" type="${t}" autocomplete="${ac}" ${x}>${t==="password"?'<button type="button" class="eye" data-eye aria-label="Show or hide password">'+ic("eye")+'</button>':""}</span></label>`;
+ const tabs=`<div class="tabs"><button type="button" class="${mode==="in"?"on":""}" data-m="in">Log in</button><button type="button" class="${mode==="up"?"on":""}" data-m="up">Sign up</button></div>`;
+ const em=fl("email","Email","email","email",`value="${esc(email)}" maxlength="254" required`);
+ const cap=CFG.turnstileKey?'<div id="cap"></div>':"";
+ const meter='<div class="meter" id="meter"><i></i><i></i><i></i><i></i></div><div class="mu" style="font-size:12px;margin-top:4px">At least 12 characters. A long passphrase is best.</div>';
+ const forms={
+  in:`${tabs}${em}${fl("password","Password","password","current-password","required")}<a href="#" class="lnk" data-m="forgot">Forgot password?</a>${cap}<button class="b wide">Log in</button>`,
+  up:`${tabs}${em}${fl("password","Password","password","new-password",'required minlength="12" maxlength="72"')}${meter}${fl("password2","Confirm password","password","new-password","required")}
+   <label class="chk"><input type="checkbox" name="age" required><span>I am at least 16 years old.</span></label>
+   <label class="chk"><input type="checkbox" name="terms" required><span>I agree to the <a class="lnk" href="/terms" target="_blank" rel="noopener">Terms of Use</a> and have read the <a class="lnk" href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>${cap}<button class="b wide">Create account</button>`,
+  forgot:`<h3>Reset your password</h3><p class="mu">Enter your email and we will send a reset link if an account exists.</p>${em}${cap}<button class="b wide">Send reset link</button><a href="#" class="lnk" data-m="in">← Back to log in</a>`,
+  reset:`<h3>Choose a new password</h3>${fl("password","New password","password","new-password",'required minlength="12" maxlength="72"')}${meter}${fl("password2","Confirm new password","password","new-password","required")}<button class="b wide">Save password</button>`,
+  sent:`<h3>Check your inbox</h3><p>We sent a link to <b>${esc(email)}</b>. Open it to confirm your email, then log in.</p><a href="#" class="lnk" data-m="in">← Back to log in</a>`};
+ a.innerHTML=`<div class="split"><aside class="hero${HERO_IMAGE?" photo":""}">${HERO_IMAGE?`<img src="${esc(HERO_IMAGE)}" alt="">`:""}<div class="heroTx"><h2>Study in any language.<br>Understand in yours.</h2><p>Translate full university lectures, solve worked math step by step, and master oral exams.</p></div></aside><div class="pane"><div class="acard card"><a class="brand" href="/" data-link>${ic("mark")}StudyBridge</a><p class="mu" style="text-align:center;margin:4px 0 12px">Your study companion for university courses in any language.</p>${msg?`<div class="msg ${kind}" role="alert">${esc(msg)}</div>`:""}<form id="af" novalidate>${forms[mode]}</form>${mode==="in"&&/confirm/i.test(msg)?'<button class="b g wide" data-resend>Resend confirmation email</button>':""}<p class="mu" style="font-size:12px;text-align:center;margin-top:16px"><a class="lnk" href="/terms" target="_blank" rel="noopener">Terms</a> · <a class="lnk" href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a class="lnk" href="/refund" target="_blank" rel="noopener">Refunds</a> · <a class="lnk" href="/" data-link>Home</a></p><p class="mu small" style="text-align:center;margin:8px 0 0">© ${YEAR} ${BRAND}. All rights reserved.</p></div></div></div>`;
+ mountCap();
+ const pw=a.querySelector("[name=password]");if(pw&&$("#meter"))pw.oninput=()=>{const s=pwScore(pw.value);[...$("#meter").children].forEach((e,i)=>{e.className=i<s?"on"+(s<3?" w":""):""})}}
+async function authSubmit(mode,f){
+ const val=n=>f.elements[n]?f.elements[n].value:"",email=val("email").trim().toLowerCase(),pw=val("password"),bad=(m,k)=>showAuth(mode,m,k||"err",email);
+ const needCap=CFG.turnstileKey&&mode!=="reset";if(needCap&&!capTok)return bad("Please complete the security check.");
+ const opts=needCap?{captchaToken:capTok}:{};
+ try{
+  if(mode==="in"){
+   if(!mailOk(email)||!pw)return bad("Enter your email and password.");
+   const {data,error}=await sb.auth.signInWithPassword({email,password:pw,options:opts});
+   if(error)return bad(/confirm/i.test(error.message)?"Please confirm your email first. Check your inbox, or resend the link.":error.status===429?"Too many attempts. Please wait a few minutes.":"Incorrect email or password.");
+   if(!data.user.email_confirmed_at){await sb.auth.signOut();return bad("Please confirm your email first. Check your inbox, or resend the link.")}
+   enter(data.user)}
+  else if(mode==="up"){
+   if(!mailOk(email))return bad("Enter a valid email address.");
+   const issue=await pwIssue(pw,email);if(issue)return bad(issue);
+   if(pw!==val("password2"))return bad("The passwords do not match.");
+   if(!f.elements.age.checked||!f.elements.terms.checked)return bad("Please accept the Terms and confirm your age.");
+   const {data,error}=await sb.auth.signUp({email,password:pw,options:{...opts,emailRedirectTo:location.origin,data:{terms_version:LEGAL.version,terms_accepted_at:new Date().toISOString(),age_16_confirmed:true}}});
+   if(error)return bad(error.status===429?"Too many attempts. Please wait a few minutes.":error.code==="weak_password"?error.message:"We could not create the account. Check your details and try again.");
+   if(data.session&&data.user&&data.user.email_confirmed_at)enter(data.user);else showAuth("sent","","ok",email)}
+  else if(mode==="forgot"){
+   if(!mailOk(email))return bad("Enter a valid email address.");
+   await sb.auth.resetPasswordForEmail(email,{...opts,redirectTo:location.origin});
+   showAuth("in","If an account exists for that email, a reset link is on its way.","ok",email)}
+  else if(mode==="reset"){
+   const issue=await pwIssue(pw,(U&&U.email)||"");if(issue)return bad(issue);
+   if(pw!==val("password2"))return bad("The passwords do not match.");
+   const {data,error}=await sb.auth.updateUser({password:pw});if(error)return bad("Could not update the password. The link may have expired; request a new one.");
+   recovering=false;enter(data.user)}
+ }catch(e){bad("Something went wrong. Please try again.")}
+ if(capId!==null&&window.turnstile)try{turnstile.reset(capId)}catch(e){}capTok=""}
+function modal(html){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}<button class="b g" data-x>Close</button></div>`;o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove()};document.body.append(o);return o}
+function accountModal(){
+ const o=modal(`<h3>Account</h3><p class="mu">${esc(U.email)}</p>
+ ${planBlock()}
+ <label class="fl">Default target language<select id="dl">${lopt(S.defTgt)}</select></label>
+ <form id="cp" novalidate><label class="fl">New password<span class="pw"><input name="p1" type="password" autocomplete="new-password" maxlength="72"></span></label><label class="fl">Confirm new password<span class="pw"><input name="p2" type="password" autocomplete="new-password" maxlength="72"></span></label><button class="b">Change password</button></form><div id="am" class="mu"></div>
+ <p><button class="b g" data-a="out">Sign out</button><button class="b g" data-a="all">Sign out on all devices</button><button class="b g" data-a="bk">Export backup</button><button class="b g" data-a="sync">Sync now</button></p>
+ <p><a class="lnk" href="/terms" target="_blank" rel="noopener">Terms</a> · <a class="lnk" href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a class="lnk" href="/refund" target="_blank" rel="noopener">Refunds</a></p>
+ <h4>Delete account</h4><p class="mu">This permanently deletes your sign-in and your study data in the cloud and on this device. Type DELETE to confirm.</p><div class="row"><input id="dc" placeholder="DELETE" autocomplete="off"><button class="b g" data-a="del" style="flex:none">Delete my account</button></div>`);
+ const am=$("#am",o),say=(m,c)=>{am.className=c||"mu";am.textContent=m};
+ $("#dl",o).onchange=e=>{S.defTgt=S.tgt=e.target.value;chat=[];save();say("Saved. New translations will default to "+LANGS[S.defTgt]+".","ok");if(sb)sb.auth.updateUser({data:{target_lang:S.defTgt}}).catch(()=>{});render()};
+ $("#cp",o).onsubmit=async e=>{e.preventDefault();const f=e.target,p=f.p1.value,i=await pwIssue(p,U.email);if(i)return say(i,"err");if(p!==f.p2.value)return say("The passwords do not match.","err");const {error}=await sb.auth.updateUser({password:p});error?say("Could not change the password. Sign in again and retry.","err"):(say("Password changed.","ok"),f.reset())};
+ o.addEventListener("click",async e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==="out"){o.remove();await sb.auth.signOut()}
+  if(a==="all"){o.remove();await sb.auth.signOut({scope:"global"})}
+  if(a==="sync"){say("Syncing…");await Sync.push(true);say(Sync.st==="saved"?"All changes saved.":Sync.st==="local"?"Cloud sync is not set up yet. Your data is saved on this device.":"Could not sync. It will retry.",Sync.st==="saved"?"ok":"mu")}
+  if(a==="up"){o.remove();upgradeModal("")}
+  if(a==="bill"){if(CFG.billing)window.open(CFG.billing,"_blank","noopener");else location.href="mailto:"+LEGAL.email+"?subject="+encodeURIComponent("StudyBridge billing")}
+  if(a==="bk")saveFile("studybridge-backup.json",new Blob([JSON.stringify(S)],{type:"application/json"}));
+  if(a==="del"){if($("#dc",o).value!=="DELETE")return say("Type DELETE to confirm.","err");try{await api({action:"delete-account"});localStorage.removeItem(SKEY);o.remove();await sb.auth.signOut()}catch(x){say(x.message,"err")}}})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ov").forEach(o=>o.remove())});
+document.addEventListener("click",async e=>{const t=e.target;
+ if(t.closest("#acc")&&U)return accountModal();
+ const m=t.closest("#auth [data-m]");if(m){e.preventDefault();return showAuth(m.dataset.m)}
+ const ey=t.closest("[data-eye]");if(ey){const i=ey.previousElementSibling;i.type=i.type==="password"?"text":"password";return}
+ if(t.closest("[data-resend]")){const em=($("#auth [name=email]")||{}).value;if(mailOk(em||"")){await sb.auth.resend({type:"signup",email:em,options:{emailRedirectTo:location.origin}}).catch(()=>{});showAuth("in","If that account needs confirming, a new link is on its way.","ok",em)}}});
+document.addEventListener("submit",e=>{if(e.target.id==="af"){e.preventDefault();authSubmit($("#auth").dataset.mode,e.target)}});
+async function boot(){
+ fillIcons();document.querySelectorAll(".yr").forEach(e=>{e.textContent=YEAR});
+ if(!CFG.supabaseUrl)return route();
+ if(!window.supabase){gate(true);$("#auth").innerHTML='<div class="acard card"><h3>Sign-in unavailable</h3><p class="mu">The sign-in service could not be loaded. Check your connection and reload the page.</p></div>';return}
+ sb=supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);
+ sb.auth.onAuthStateChange((ev,s)=>{
+  if(ev==="PASSWORD_RECOVERY"){recovering=true;showAuth("reset")}
+  else if(ev==="SIGNED_OUT")leave();
+  else if(s&&s.user&&s.user.email_confirmed_at&&!recovering)enter(s.user)});
+ const {data}=await sb.auth.getSession(),tok=/access_token|type=recovery|type=signup|error_description/.test(location.hash);
+ if(!data.session&&!U&&!recovering){if(tok)setTimeout(()=>{if(!U&&!recovering)route()},3000);else route()}}
+boot();
+</script>
+<script src="/writing-tools.js"></script>
+<script src="/telegram-miniapp.js"></script>
+</body></html>
