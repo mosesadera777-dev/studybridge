@@ -1,7 +1,7 @@
 import { Tg, kb } from "./telegram.js";
-import { LANGS, PLANS, FREE, LIMITS, MAX_FILE_TEXT, RATE, isLang, langName, langDefaults } from "./config.js";
-import { makeDb, planActive, isoWeek } from "./db.js";
-import { readIncoming, sha } from "./files.js";
+import { LANGS, LIMITS, MAX_FILE_TEXT, RATE, isLang, langName, langDefaults } from "./config.js";
+import { makeDb } from "./db.js";
+import { readIncoming } from "./files.js";
 import { translateLecture, workedMath, writingTool, oralQuestions, makeQuiz, WRITE_TOOLS } from "./ai.js";
 import { speak } from "./tts.js";
 import { searchPapers, wikiSummary, searchBooks, formatPapers, formatWiki, formatBooks, cleanQuery } from "./resources.js";
@@ -10,9 +10,7 @@ import { rateLimit } from "./security.js";
 
 const WEB = (env) => env.WEB_APP_URL || "https://studybridge-6bd.pages.dev";
 const openApp = (env, label = "📱 Open StudyBridge") => ({ text: label, web_app: { url: WEB(env) } });
-const UPGRADE_ROW = [{ text: "⭐ View plans", callback_data: "plans" }];
 const SAVE_BTN = { text: "📌 Save to StudyBridge", callback_data: "save" };
-const dateOf = (iso) => new Date(iso).toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------- routing
 export async function route(update, env, tg) {
@@ -31,7 +29,7 @@ export async function route(update, env, tg) {
     if (msg.text && msg.text.startsWith("/")) await tg.send(msg.chat.id, "Please message me in a private chat. 🙂");
     return;
   }
-  if (msg.successful_payment) return onPayment(msg, env, tg, db);
+  if (msg.successful_payment) return onPayment(msg, env, tg);
   const m = /^\/(\w+)(?:@\w+)?(?:\s+([\s\S]*))?$/.exec(msg.text || "");
   if (m) return onCommand(m[1].toLowerCase(), (m[2] || "").trim(), msg, env, tg, db);
   return onContent(msg, env, tg, db);
@@ -41,12 +39,6 @@ async function ensureLink(db, from) {
   let link = await db.getLink(from.id);
   if (!link) link = await db.saveLink(from.id, { first_name: from.first_name || null, username: from.username || null, ...langDefaults(from) });
   return link;
-}
-
-async function currentPlan(db, link) {
-  if (!link || !link.user_id) return { paid: false, ent: null };
-  const ent = await db.getEntitlement(link.user_id);
-  return { paid: planActive(ent), ent };
 }
 
 async function enqueue(env, job) {
@@ -112,26 +104,16 @@ async function onCommand(cmd, args, msg, env, tg, db) {
           `• /papers, /wiki, /book – free research search\n` +
           `• /save – keep any answer in your StudyBridge notes, /alerts – deadline reminders\n` +
           `• /language – choose your languages (now: ${langName(link.native_lang)} → study in ${langName(link.target_lang)})\n\n` +
-          `Free plan: 1 lecture translation per week and ${FREE.toolRunsPerDay} tool runs per day. Use /upgrade for unlimited. Send /help for every command.`,
-        kb([[openApp(env)], UPGRADE_ROW])
+          `Everything is free and unlimited for every student. Send /help for every command.`,
+        kb([[openApp(env)]])
       );
 
     case "language":
       return askNative(tg, chat);
 
     case "upgrade":
-      return showPlans(tg, chat, env, db, link);
-
-    case "plan": {
-      const { paid, ent } = await currentPlan(db, link);
-      return tg.send(
-        chat,
-        paid
-          ? `✅ You have the ${ent.plan === "cram" ? "Exam Cram Pass" : "Pro Student Plan"}${ent.pro_until ? ` until ${dateOf(ent.pro_until)}` : ""}.`
-          : `You are on the Free plan: ${FREE.lecturesPerWeek} lecture per week and ${FREE.toolRunsPerDay} tool runs per day.`,
-        paid ? {} : kb([UPGRADE_ROW])
-      );
-    }
+    case "plan":
+      return tg.send(chat, FREE_TEXT, kb([[openApp(env)]]));
 
     case "math":
       await db.saveLink(from.id, { pending: "math" });
@@ -148,8 +130,6 @@ async function onCommand(cmd, args, msg, env, tg, db) {
       ]));
 
     case "oral": {
-      const { paid } = await currentPlan(db, link);
-      if (!paid) return tg.send(chat, "🎤 Oral Defense practice with audio is part of the Pro Student Plan and the Exam Cram Pass.", kb([UPGRADE_ROW]));
       if (!link.last_material) return tg.send(chat, "Send me your lecture or notes first (text, photo, PDF or Word). Then use /oral again.");
       await tg.send(chat, "⏳ Preparing your 3 professor questions… this can take up to a minute.");
       return enqueue(env, { type: "oral", chat_id: chat, from });
@@ -159,7 +139,7 @@ async function onCommand(cmd, args, msg, env, tg, db) {
       return startQuiz(tg, env, chat, from, link);
 
     case "paysupport":
-      return tg.send(chat, `Payment help: tell us the date, the amount in Stars and what went wrong, and we will fix it.\nContact: ${env.SUPPORT_CONTACT || "see Help inside StudyBridge"}`);
+      return tg.send(chat, `StudyBridge is free now, so there is nothing to pay. If you paid for a plan earlier and want a refund, tell us the date and the amount in Stars.\nContact: ${env.SUPPORT_CONTACT || "see Help inside StudyBridge"}`);
 
     case "terms":
       return tg.send(chat, `Terms: ${WEB(env)}/terms\nPrivacy: ${WEB(env)}/privacy\nRefunds: ${WEB(env)}/refund`);
@@ -172,10 +152,10 @@ async function onCommand(cmd, args, msg, env, tg, db) {
 function helpText(link) {
   return (
     "📘 StudyBridge commands\n\n" +
-    "Study\n/translate – translate a lecture (formulas kept)\n/math – solve a problem step by step\n/write – paraphrase, grammar, summarize, humanize\n/quiz – quiz from your last material\n/oral – oral defense practice (Pro)\n\n" +
+    "Study\n/translate – translate a lecture (formulas kept)\n/math – solve a problem step by step\n/write – paraphrase, grammar, summarize, humanize\n/quiz – quiz from your last material\n/oral – oral defense practice\n\n" +
     "Research (free, no limits)\n/papers <topic> – academic papers\n/wiki <topic> – short encyclopedia summary\n/book <topic> – textbooks\n\n" +
     "Sync with the website\n/save – save my last answer to your notes\n/deadlines – your upcoming exams\n/alerts – daily deadline reminders\n/link – connect your web account\n\n" +
-    `Settings\n/language – now ${langName(link.native_lang)} → ${langName(link.target_lang)}\n/plan, /upgrade, /paysupport, /terms, /cancel\n\n` +
+    `Settings\n/language – now ${langName(link.native_lang)} → ${langName(link.target_lang)}\n/paysupport, /terms, /cancel\n\n` +
     "Tip: you can also just send me a lecture as text, a photo, a PDF or a Word file."
   );
 }
@@ -234,51 +214,20 @@ const langRows = (prefix) => {
 const askNative = (tg, chat) => tg.send(chat, "Step 1 of 2. Which language do you understand best (your native language)?", kb(langRows("nl")));
 const askStudy = (tg, chat) => tg.send(chat, "Step 2 of 2. Which language are your lectures in (your study language)?", kb(langRows("sl")));
 
-// ---------------------------------------------------------------- plans and payments
-async function showPlans(tg, chat, env, db, link) {
-  const { paid, ent } = await currentPlan(db, link);
-  const now = paid ? `✅ Your plan: ${ent.plan === "cram" ? "Exam Cram Pass" : "Pro Student Plan"}${ent.pro_until ? ` (until ${dateOf(ent.pro_until)})` : ""}\n\n` : "";
-  return tg.send(
-    chat,
-    `${now}⭐ StudyBridge plans\n\n` +
-      `Free – ${FREE.lecturesPerWeek} lecture translation per week, ${FREE.toolRunsPerDay} tool runs per day.\n\n` +
-      `${PLANS.pro.title} – ${PLANS.pro.stars} Stars\nUnlimited translations in 7 languages, Oral Defense prep, audio pronunciation and unlimited writing tools.\n\n` +
-      `${PLANS.cram.title} – ${PLANS.cram.stars} Stars\nAll Pro features for 30 days. One payment, no renewal.\n\n` +
-      `Buying again adds 30 more days to what you have left.`,
-    kb([
-      [{ text: `Pro – ${PLANS.pro.stars} ⭐`, callback_data: "buy:pro" }],
-      [{ text: `Exam Cram Pass – ${PLANS.cram.stars} ⭐`, callback_data: "buy:cram" }],
-    ])
-  );
-}
+// ---------------------------------------------------------------- free access (no paid plans)
+export const FREE_TEXT =
+  "🎉 StudyBridge is 100% free right now.\n\nEvery student gets unlimited lecture translations, worked maths, writing tools, quizzes, " +
+  "Oral Defense practice with audio, research search and reminders. No plans, no limits, no payment.";
 
-export function parsePayload(payload) {
-  const m = /^(pro|cram):(\d+)$/.exec(String(payload || ""));
-  return m ? { tier: m[1], telegramId: Number(m[2]) } : null;
-}
-
-// Must answer within 10 seconds, so this makes NO database calls.
+// Old invoices could still be opened: refuse them, nothing needs to be bought. Answers fast (no database calls).
 export function checkPreCheckout(pre) {
-  const p = parsePayload(pre.invoice_payload);
-  if (!p || !PLANS[p.tier]) return "This item is not available.";
-  if (pre.currency !== "XTR" || pre.total_amount !== PLANS[p.tier].stars) return "The price changed. Please start again from /upgrade.";
-  if (p.telegramId !== pre.from.id) return "This invoice belongs to another account.";
-  return null;
+  return "StudyBridge is free now, so no payment is needed. Nothing was charged.";
 }
 
-async function onPayment(msg, env, tg, db) {
-  const sp = msg.successful_payment, from = msg.from, chat = msg.chat.id;
-  const p = parsePayload(sp.invoice_payload);
-  if (!p || !PLANS[p.tier] || sp.currency !== "XTR" || sp.total_amount !== PLANS[p.tier].stars || p.telegramId !== from.id) {
-    console.error("Unexpected payment", JSON.stringify(sp));
-    return tg.send(chat, "I received a payment I could not match to a plan. Please use /paysupport and we will sort it out.");
-  }
-  const link = await db.ensureUser(from, langDefaults(from));
-  const rec = await db.recordPayment({ charge_id: sp.telegram_payment_charge_id, telegram_id: from.id, user_id: link.user_id, tier: p.tier, stars: sp.total_amount });
-  if (!rec.isNew && rec.status === "granted") return; // Telegram re-sent it: already done
-  const until = await db.grantPlan(link.user_id, PLANS[p.tier].plan, PLANS[p.tier].days);
-  await db.markPayment(sp.telegram_payment_charge_id, "granted");
-  return tg.send(chat, `✅ Thank you! Your ${PLANS[p.tier].title.replace(" (30 Days)", "")} is active until ${dateOf(until)}.\n\nIt also works on the website when you sign in with the same account.`, kb([[openApp(env)]]));
+// Should never happen (every checkout is refused), but if Telegram reports a payment, log it and offer a refund.
+async function onPayment(msg, env, tg) {
+  console.error("Unexpected payment while StudyBridge is free", JSON.stringify(msg.successful_payment));
+  return tg.send(msg.chat.id, "StudyBridge is free now, so you did not need to pay. Send /paysupport and we will refund your Stars.");
 }
 
 // ---------------------------------------------------------------- buttons
@@ -300,13 +249,10 @@ async function onCallback(cb, env, tg, db) {
     await tg.answerCallback(cb.id);
     return tg.send(chat, `Done ✅\nNative language: ${langName(fresh.native_lang)}\nStudy language: ${langName(v)}`);
   }
-  if (k === "plans") {
+  if (k === "plans" || k === "buy") {
+    // buttons on old messages
     await tg.answerCallback(cb.id);
-    return showPlans(tg, chat, env, db, link);
-  }
-  if (k === "buy" && PLANS[v]) {
-    await tg.answerCallback(cb.id);
-    return tg.sendInvoice(chat, { title: PLANS[v].title, description: PLANS[v].description, payload: `${v}:${from.id}`, stars: PLANS[v].stars });
+    return tg.send(chat, FREE_TEXT);
   }
   if (k === "wt" && WRITE_TOOLS.includes(v)) {
     await db.saveLink(from.id, { pending: `write:${v}` });
@@ -370,7 +316,7 @@ const friendly = (e) => {
   if (m === "UNSUPPORTED") return "I can read text, photos, PDF files and Word (.docx) files. Please send one of those.";
   if (m === "PDF_UNSUPPORTED") return "I cannot read PDF files with the current AI setup. Please send the lecture as a Word (.docx) or text file, or as photos of the pages.";
   if (m === "NO_AI_PROVIDER") return "The AI service is not set up yet. (Operator: set GROQ_API_KEY, GEMINI_API_KEY or AI_API_KEY, or enable Workers AI.)";
-  return "Something went wrong on my side. Nothing was counted against your limits. Please try again in a minute.";
+  return "Something went wrong on my side. Please try again in a minute.";
 };
 
 export async function processJob(job, env) {
@@ -385,33 +331,9 @@ export async function processJob(job, env) {
   }
 }
 
-// Free-plan gate. Returns { stop: true } after telling the user, or { release() } to undo a charge if the AI fails.
-async function gate(db, tg, link, paid, kind, lectureId, chat) {
-  if (paid) return { release: async () => {}, note: "" };
-  if (kind === "lecture") {
-    const week = isoWeek();
-    const r = await db.claimLecture(link.user_id, week, lectureId, FREE.lecturesPerWeek);
-    if (r === 0) {
-      await tg.send(chat, `You have used your ${FREE.lecturesPerWeek} free lecture translation for this week. 📚\nUpgrade for unlimited translations, or try again next week.`, kb([UPGRADE_ROW]));
-      return { stop: true };
-    }
-    return { release: async () => { if (r === 1) await db.releaseLecture(link.user_id, week, lectureId); }, note: r === 1 ? "\n\n—\nThat was your free lecture for this week. /upgrade for unlimited." : "" };
-  }
-  if (FREE.countsAsToolRun[kind]) {
-    const n = await db.bumpToolRun(link.user_id, FREE.toolRunsPerDay);
-    if (n < 0) {
-      await tg.send(chat, `You have used your ${FREE.toolRunsPerDay} free tool runs for today. Come back tomorrow, or upgrade for unlimited use.`, kb([UPGRADE_ROW]));
-      return { stop: true };
-    }
-    return { release: () => db.refundToolRun(link.user_id), note: `\n\n—\nFree plan: ${FREE.toolRunsPerDay - n} tool run${FREE.toolRunsPerDay - n === 1 ? "" : "s"} left today.` };
-  }
-  return { release: async () => {}, note: "" };
-}
-
 async function runContent(job, env, tg, db) {
   const { chat_id: chat, from, kind } = job;
   const link = await db.ensureUser(from, langDefaults(from));
-  const { paid } = await currentPlan(db, link);
   await tg.typing(chat);
 
   const input = job.msg.photo || job.msg.document ? await readIncoming(tg, job.msg) : { text: job.msg.text || "" };
@@ -422,19 +344,11 @@ async function runContent(job, env, tg, db) {
   if (kind === "write" && input.file) return tg.send(chat, "The writing tools work on text. Please send the text, or a Word (.docx) file.");
   if (kind === "write" && !WRITE_TOOLS.includes(job.tool)) return tg.send(chat, "Use /write to choose a tool first.");
 
-  const g = await gate(db, tg, link, paid, kind, await sha(input.sourceId || input.text || ""), chat);
-  if (g.stop) return;
-
   const native = link.native_lang, study = link.target_lang;
   let out;
-  try {
-    if (kind === "lecture") out = await translateLecture(env, { text: input.text, file: input.file, native, study });
-    else if (kind === "math") out = await workedMath(env, { text: input.text || job.msg.caption || "", file: input.file, native, study });
-    else out = await writingTool(env, { tool: job.tool, text: input.text });
-  } catch (e) {
-    await g.release().catch(() => {});
-    throw e;
-  }
+  if (kind === "lecture") out = await translateLecture(env, { text: input.text, file: input.file, native, study });
+  else if (kind === "math") out = await workedMath(env, { text: input.text || job.msg.caption || "", file: input.file, native, study });
+  else out = await writingTool(env, { tool: job.tool, text: input.text });
 
   // remember the study text for /oral and /quiz
   const material = (kind === "write" ? input.text : input.text || out || "").slice(0, LIMITS.materialChars);
@@ -451,15 +365,13 @@ async function runContent(job, env, tg, db) {
   const buttons = [[SAVE_BTN], [openApp(env, "📱 See formulas in StudyBridge")]];
   if (kind !== "write") buttons.push([{ text: "🧠 Quiz me on this", callback_data: "quiz" }]);
   const tip = kind === "write" ? "" : "\n\nFormulas appear as LaTeX here. Open StudyBridge to see them drawn properly.";
-  return tg.send(chat, out + tip + g.note, kb(buttons));
+  return tg.send(chat, out + tip, kb(buttons));
 }
 
 async function runOral(job, env, tg, db) {
   const { chat_id: chat, from } = job;
   const link = await db.getLink(from.id);
-  const { paid } = await currentPlan(db, link);
-  if (!paid) return tg.send(chat, "Oral Defense practice is a Pro feature.", kb([UPGRADE_ROW]));
-  if (!link.last_material) return tg.send(chat, "Send me your lecture or notes first.");
+  if (!link || !link.last_material) return tg.send(chat, "Send me your lecture or notes first.");
   const items = await oralQuestions(env, { material: link.last_material, native: link.native_lang, study: link.target_lang });
   const text = items.map((it, i) => `Question ${i + 1}\n${it.q}\n\nModel answer\n${it.a}\n\nIn ${langName(link.native_lang)}: ${it.hint || ""}`).join("\n\n———\n\n");
   await tg.send(chat, `🎤 Oral Defense practice (${langName(link.target_lang)})\n\n${text}`);
@@ -480,17 +392,7 @@ async function runOral(job, env, tg, db) {
 async function runQuiz(job, env, tg, db) {
   const { chat_id: chat, from } = job;
   const link = await db.ensureUser(from, langDefaults(from));
-  const { paid } = await currentPlan(db, link);
   if (!link.last_material) return tg.send(chat, "Send me your lecture or notes first.");
-  const g = await gate(db, tg, link, paid, "quiz", "", chat);
-  if (g.stop) return;
-  let qs;
-  try {
-    qs = await makeQuiz(env, { material: link.last_material, native: link.native_lang, study: link.target_lang });
-  } catch (e) {
-    await g.release().catch(() => {});
-    throw e;
-  }
+  const qs = await makeQuiz(env, { material: link.last_material, native: link.native_lang, study: link.target_lang });
   for (const q of qs) await tg.sendPoll(chat, { question: q.question, options: q.options, correct: q.correct, explanation: q.explanation });
-  if (g.note) await tg.send(chat, g.note.trim().replace(/^—\n?/, ""));
 }

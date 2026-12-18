@@ -59,17 +59,7 @@ export class Tg {
     return this.call("editMessageReplyMarkup", { chat_id: chatId, message_id: messageId, reply_markup: markup }).catch(() => {});
   }
 
-  // Telegram Stars invoice: currency XTR, exactly one price line, NO provider_token.
-  sendInvoice(chatId, { title, description, payload, stars }) {
-    return this.call("sendInvoice", {
-      chat_id: chatId,
-      title,
-      description,
-      payload,
-      currency: "XTR",
-      prices: [{ label: title, amount: stars }],
-    });
-  }
+  // StudyBridge is free, so the bot sends no invoices. It still answers (refuses) a stray pre-checkout.
   answerPreCheckout(id, ok, errorMessage) {
     return this.call("answerPreCheckoutQuery", {
       pre_checkout_query_id: id,

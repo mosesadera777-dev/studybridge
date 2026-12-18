@@ -61,6 +61,13 @@ try {
     ok(await p.locator("#landing").isVisible(), "landing visible for visitors");
     ok((await p.title()).includes("StudyBridge"), "title set");
     ok((await p.locator(".lp-card").count()) >= 9, "feature cards rendered");
+    {
+      const t = await p.textContent("#landing");
+      ok(t.includes("100% free for every student") && !/\$7|\$15|Pro Student|Exam Cram|Upgrade/.test(t), "landing says everything is free, no paid tiers");
+      ok(await p.locator('a[href*="plan="]').count() === 0, "no plan checkout links");
+      const hdr = await p.evaluate(() => ({ dir: getComputedStyle(document.querySelector(".lp-links")).flexDirection, h: document.querySelector(".lp-nav").getBoundingClientRect().height }));
+      ok(hdr.dir === "row" && hdr.h < 120, "landing header is one compact row (app sidebar styles do not leak into it)");
+    }
     await p.keyboard.press("Tab");
     ok(await p.locator("#skip:focus").count() === 1, "first Tab focuses the skip link");
     await p.keyboard.press("Enter");
@@ -107,8 +114,10 @@ try {
     const nav = await p.locator("#nav").boundingBox();
     ok(nav && nav.y > 700, "mobile navigation is pinned to the bottom");
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "no horizontal page overflow on mobile");
+    ok(await p.locator("#up").count() === 0 && await p.evaluate(() => typeof window.upgradeModal === "undefined" && typeof window.needPro === "undefined"), "no upgrade pill or paywall code");
     await p.click("#acc");
     ok(await p.evaluate(() => !!document.activeElement.closest(".dlg")), "dialog receives focus");
+    ok((await p.textContent(".dlg")).includes("all features unlocked"), "account shows every feature unlocked");
     await p.keyboard.press("Escape");
     ok(await p.locator(".ov").count() === 0, "Escape closes the dialog");
     await p.screenshot({ path: "dist/screens/dashboard-mobile.png" });
@@ -122,6 +131,8 @@ try {
       const r = await p.goto(BASE + path);
       ok(r.status() === 200 && (await p.locator("h1").count()) === 1, `${path} renders`);
     }
+    await p.goto(BASE + "/terms");
+    { const t = await p.textContent("main"); ok(t.includes("governed by the law of the Republic of Kenya") && !t.includes("[country") && t.includes("100% free"), "terms: governing law is Kenya, service is free"); }
     const r = await p.goto(BASE + "/no-such-page");
     ok(r.status() === 404 && (await p.textContent("h1")).includes("not found"), "unknown URL shows the 404 page");
     await p.close();

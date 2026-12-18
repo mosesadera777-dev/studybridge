@@ -1,3 +1,5 @@
+-- NOTE: StudyBridge is free for now. Sections 2-4 (usage counters, Stars payments, limit helpers) are no longer
+-- used by the bot; they are kept so existing databases match. Only telegram_links and study_inbox are needed.
 -- StudyBridge · Telegram bot tables.
 -- Run once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- Run user_state.sql and plans.sql FIRST. This file re-uses your existing

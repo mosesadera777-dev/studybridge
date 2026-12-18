@@ -50,7 +50,7 @@ export async function handleApi(request, env) {
       const web = await db.userFromToken(token);
       if (web.user_metadata && web.user_metadata.source === "telegram") throw new HttpError(400, "This is already the Telegram account.");
       const r = await db.linkWebAccount(user.id, web.id, user);
-      return json({ linked: true, merged_plan: r.mergedPlan }, env);
+      return json({ linked: !!r.linked }, env);
     }
 
     throw new HttpError(404, "Not found");

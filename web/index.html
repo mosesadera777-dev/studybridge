@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>StudyBridge: study in any language, understand in yours</title>
-<meta name="description" content="Translate full university lectures between 7 languages with formulas kept intact, solve math step by step, find free academic papers, and practise oral exams. Free to start, also in Telegram.">
+<meta name="description" content="Translate full university lectures between 7 languages with formulas kept intact, solve math step by step, find academic papers and practise oral exams. 100% free, also in Telegram.">
 <meta name="theme-color" content="#1f6b57" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141a19" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://studybridge-6bd.pages.dev/">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/source-sans-3-latin-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/literata-latin-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cxaddfnoiopjkkllpjfy.supabase.co" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"StudyBridge","url":"https://studybridge-6bd.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser), Telegram","inLanguage":["en","ru","zh","fr","es","ar","pt"],"description":"Translate university lectures between 7 languages with formulas kept, solve math step by step, find free academic papers and practise oral exams.","offers":[{"@type":"Offer","name":"Free Plan","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro Student Plan","price":"7","priceCurrency":"USD"},{"@type":"Offer","name":"Exam Cram Pass","price":"15","priceCurrency":"USD"}],"publisher":{"@id":"https://studybridge-6bd.pages.dev/#org"}},{"@type":"Organization","@id":"https://studybridge-6bd.pages.dev/#org","name":"Adera Learning","url":"https://studybridge-6bd.pages.dev/","logo":"https://studybridge-6bd.pages.dev/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the Free Plan really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. You get one full lecture translation each week plus basic quizzes, flashcards, worked math, the research library and the timetable. No card is needed."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target."}},{"@type":"Question","name":"Will my formulas survive translation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Formulas, code and markdown are kept untouched while the surrounding explanation is translated."}},{"@type":"Question","name":"Is there a Telegram bot?","acceptedAnswer":{"@type":"Answer","text":"Yes. The StudyBridge bot translates lectures, solves math, searches papers and sends deadline reminders. It uses the same account and plan as the website."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"StudyBridge","url":"https://studybridge-6bd.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser), Telegram","inLanguage":["en","ru","zh","fr","es","ar","pt"],"description":"Translate university lectures between 7 languages with formulas kept, solve math step by step, find free academic papers and practise oral exams.","isAccessibleForFree":true,"offers":{"@type":"Offer","name":"StudyBridge (all features)","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://studybridge-6bd.pages.dev/#org"}},{"@type":"Organization","@id":"https://studybridge-6bd.pages.dev/#org","name":"Adera Learning","url":"https://studybridge-6bd.pages.dev/","logo":"https://studybridge-6bd.pages.dev/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is StudyBridge really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Right now every feature is free and unlimited for every student: lecture translation, AI summaries and writing tools, worked math, quizzes, flashcards, Oral Defense practice, audio, exports, the research library and the Telegram bot. There are no plans and no card is needed."}},{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target."}},{"@type":"Question","name":"Will my formulas survive translation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Formulas, code and markdown are kept untouched while the surrounding explanation is translated."}},{"@type":"Question","name":"Is there a Telegram bot?","acceptedAnswer":{"@type":"Answer","text":"Yes. The StudyBridge bot translates lectures, solves math, searches papers and sends deadline reminders. It uses the same account as the website."}}]}]}</script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <style>
 @font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -33,15 +33,15 @@ h2,h3,h4{font-family:var(--serif);font-weight:600;color:var(--tx)}
 h2{margin:0 0 6px;font-size:30px;line-height:1.2}h3{margin:0 0 8px;font-size:19px}.sub{color:var(--mu);margin:0 0 22px}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
 .app{display:flex;min-height:100vh}
-nav{width:240px;background:var(--sf);border-right:1px solid var(--bd);padding:24px 14px;position:sticky;top:0;height:100vh;flex:none;display:flex;flex-direction:column}
+#nav{width:240px;background:var(--sf);border-right:1px solid var(--bd);padding:24px 14px;position:sticky;top:0;height:100vh;flex:none;display:flex;flex-direction:column}
 .mark{display:flex;align-items:center;gap:10px;font:600 21px var(--serif);color:var(--ac);margin:0 8px 26px}.mark .ic{width:26px;height:26px}
-nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;border-radius:0 8px 8px 0;padding:11px 12px;font:600 15px var(--sans);color:var(--mu);margin-bottom:2px;cursor:pointer}
-nav button:hover{background:var(--ac2);color:var(--tx)}nav button.on{background:var(--ac2);border-left-color:var(--ac);color:var(--ac)}
+#nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;border-radius:0 8px 8px 0;padding:11px 12px;font:600 15px var(--sans);color:var(--mu);margin-bottom:2px;cursor:pointer}
+#nav button:hover{background:var(--ac2);color:var(--tx)}#nav button.on{background:var(--ac2);border-left-color:var(--ac);color:var(--ac)}
 .foot{margin-top:auto;padding:14px 10px 0;font-size:12px;color:var(--mu)}
 main{flex:1;min-width:0;padding:30px 28px;max-width:1000px;margin:0 auto}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:16px}.card h3{margin:0 0 10px}
-button.b,label.b{display:inline-block;background:var(--ac);color:var(--on);border:1px solid var(--ac);border-radius:8px;padding:10px 18px;font:600 15px/1.2 var(--sans);cursor:pointer;margin:4px 8px 4px 0}
-button.b:hover,label.b:hover{filter:brightness(.93)}button.b:active,label.b:active{transform:translateY(1px)}
+button.b,label.b,a.b{display:inline-block;background:var(--ac);color:var(--on);border:1px solid var(--ac);border-radius:8px;padding:10px 18px;font:600 15px/1.2 var(--sans);cursor:pointer;margin:4px 8px 4px 0}
+button.b:hover,label.b:hover,a.b:hover{filter:brightness(.93)}button.b:active,label.b:active{transform:translateY(1px)}
 button.b.g,label.b.g{background:transparent;color:var(--ac);border-color:var(--bd)}button.b.g:hover,label.b.g:hover{border-color:var(--ac);filter:none}button.b:disabled{opacity:.55}
 input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:400 16px var(--sans)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}textarea{min-height:120px;resize:vertical}
@@ -80,7 +80,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;
 .dlg{background:var(--sf);border:1px solid var(--bd);border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:24px}.dlg h4{margin:18px 0 4px;font-size:16px}.dlg p{margin:0 0 6px}.dlg mark{background:#f3dc9a;color:#3b2f10;border-radius:3px;padding:0 4px}
 .st.acc{margin-left:auto;cursor:pointer;background:none;border:1px solid var(--bd);border-radius:8px;padding:7px 12px;color:var(--tx);font:600 15px var(--sans)}.st.acc:hover{border-color:var(--ac)}
 @media(max-width:900px){.hero{display:none}}
-@media(max-width:760px){.app{display:block}nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--bd);z-index:5}.mark,.foot{display:none}nav button{flex-direction:column;gap:2px;align-items:center;text-align:center;font-size:11px;padding:7px 2px;margin:0;border-left:0;border-top:2px solid transparent;border-radius:0}nav button.on{border-left:0;border-top-color:var(--ac)}main{padding:18px 14px 90px}h2{font-size:25px}.bi{grid-template-columns:1fr;gap:6px}}
+@media(max-width:760px){.app{display:block}#nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--bd);z-index:5}.mark,.foot{display:none}#nav button{flex-direction:column;gap:2px;align-items:center;text-align:center;font-size:11px;padding:7px 2px;margin:0;border-left:0;border-top:2px solid transparent;border-radius:0}#nav button.on{border-left:0;border-top-color:var(--ac)}main{padding:18px 14px 90px}h2{font-size:25px}.bi{grid-template-columns:1fr;gap:6px}}
 
 :root{--go:#2df06e}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.grid2>.card{margin:0}
@@ -122,7 +122,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
 .lp-sec{padding:56px 0}.lp-sec h2{font:600 34px var(--serif);text-align:center;margin:0 0 8px}.lp-sec .sub{text-align:center;margin:0 auto 34px;max-width:620px}
 .lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .lp-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:22px}.lp-card>.ic{width:28px;height:28px;color:var(--ac);margin-bottom:10px}.lp-card h3{margin:0 0 8px}.lp-card p{margin:0;color:var(--mu)}
-.lp-price{align-items:stretch}.lp-plan{display:flex;flex-direction:column}.lp-plan.hot{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.lp-price{align-items:stretch;grid-template-columns:minmax(0,520px);justify-content:center}.lp-plan{display:flex;flex-direction:column}.lp-plan.hot{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .lp-plan ul{list-style:none;padding:0;margin:14px 0 22px;flex:1}.lp-plan li{padding:5px 0 5px 26px;position:relative}.lp-plan .b{margin:0;text-align:center}
 .badge{align-self:flex-start;background:var(--ac);color:var(--on);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
 .lp-faq{max-width:760px;margin:0 auto}.lp-faq details{border-bottom:1px solid var(--bd);padding:14px 0}.lp-faq summary{cursor:pointer;font-weight:600}.lp-faq p{margin:8px 0 0;color:var(--mu)}
@@ -138,7 +138,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
 .busy::after{content:"";display:block;height:10px;max-width:420px;margin-top:10px;border-radius:5px;background:linear-gradient(90deg,var(--bd) 25%,color-mix(in srgb,var(--bd) 45%,var(--sf)) 50%,var(--bd) 75%);background-size:200% 100%;animation:sh 1.3s linear infinite}
 #bootsk{display:none;max-width:1000px;margin:0 auto;padding:40px 28px}body[data-screen=boot] #bootsk{display:grid;gap:16px}#bootsk .card{display:grid;gap:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-@media(max-width:760px){nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 64px;min-width:64px}}
+@media(max-width:760px){#nav{overflow-x:auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}#nav button{flex:1 0 64px;min-width:64px}}
 @media print{body.printing>*:not(#printArea){display:none!important}body.printing{background:#fff}body.printing #printArea{display:block;color:#111;background:#fff;font:11pt/1.5 Georgia,"Times New Roman",serif}
 #printArea .sh{border-bottom:2px solid #1f6b57;margin-bottom:14px;padding-bottom:8px}#printArea .sh-b{display:flex;align-items:center;gap:6px;color:#1f6b57;font:600 12pt Georgia,serif}#printArea .sh-b .ic{width:14pt;height:14pt}
 #printArea h1{font:600 20pt Georgia,serif;margin:4px 0;color:#111}#printArea .sh-s{color:#555;font-size:10pt}
@@ -151,7 +151,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
 <header class="lp-nav">
  <a class="lp-brand" href="/" data-link><i data-ic="mark"></i>StudyBridge</a>
  <nav class="lp-links" aria-label="Main">
-  <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/about">About</a>
+  <a href="#features">Features</a><a href="#pricing">Free</a><a href="#faq">FAQ</a><a href="/about">About</a>
   <a href="/login" data-link>Log in</a><a class="b go" href="/signup" data-link>Start free</a>
  </nav>
 </header>
@@ -161,7 +161,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
    <h1>Study in Any Language. Understand in Yours.</h1>
    <p class="lead">Translate full university lectures between English, Russian, Chinese, French, Spanish, Arabic and Portuguese. Work through math step by step, and rehearse oral exams with the questions your professor is likely to ask.</p>
    <p><a class="b go lg" href="/signup" data-link>Start Studying Free</a><a class="b g lg" href="/login" data-link>Log in</a></p>
-   <p class="mu small">The Free Plan costs nothing and needs no credit card.</p>
+   <p class="mu small">Every feature is free and unlimited for every student. No plans, no credit card.</p>
    <div class="lp-chips" aria-label="Supported languages"><span>English</span><span>Русский</span><span>中文</span><span>Français</span><span>Español</span><span>العربية</span><span>Português</span></div>
   </div>
   <div class="lp-demo" aria-hidden="true">
@@ -189,29 +189,21 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
  </section>
 
  <section class="lp-sec" id="pricing">
-  <h2>Simple, transparent pricing</h2>
-  <p class="sub">Start free. Upgrade only when an exam is coming. Cancel any time.</p>
+  <h2>100% free for every student</h2>
+  <p class="sub">No plans, no limits, no credit card. Every study tool is unlocked for everyone right now.</p>
   <div class="lp-grid lp-price">
-   <div class="lp-card lp-plan"><h3>Free Plan</h3><div class="amt">$0<small>/mo</small></div>
-    <ul><li>1 lecture translation per week</li><li>Basic quizzes and flashcards</li><li>Worked math and practice problems</li><li>Study timetable and progress tracking</li></ul>
-    <a class="b g" href="/signup" data-link>Start free</a></div>
-   <div class="lp-card lp-plan hot"><span class="badge">Most popular</span><h3>Pro Student Plan</h3><div class="amt">$7<small>/mo</small></div>
-    <ul><li>Unlimited translations in all 7 languages</li><li>Oral Defense exam prep</li><li>Audio pronunciation</li><li>PDF and Anki export</li><li>Everything in Free</li></ul>
-    <a class="b go" href="/signup?plan=pro" data-link>Get Pro</a></div>
-   <div class="lp-card lp-plan"><h3>Exam Cram Pass</h3><div class="amt">$15<small> one-time</small></div>
-    <ul><li>30 days of every Pro feature</li><li>One payment, no renewal</li><li>Ideal for exam season</li></ul>
-    <a class="b g" href="/signup?plan=cram" data-link>Get the pass</a></div>
+   <div class="lp-card lp-plan hot"><span class="badge">Everything included</span><h3>StudyBridge</h3><div class="amt">$0<small> for everyone</small></div>
+    <ul><li>Unlimited lecture translations in all 7 languages</li><li>AI summaries, paraphrasing and grammar tools</li><li>Worked math and practice problems</li><li>Quizzes, flashcards, mock exams and Oral Defense prep</li><li>Audio pronunciation, PDF and Anki export</li><li>Research library, timetable and the Telegram bot</li></ul>
+    <a class="b go" href="/signup" data-link>Start studying free</a></div>
   </div>
-  <p class="mu small" style="text-align:center;margin-top:16px">See the <a class="lnk" href="/refund">Refund Policy</a>. Prices exclude taxes where they apply.</p>
  </section>
 
  <section class="lp-sec lp-faq" id="faq">
   <h2>Questions</h2>
-  <details><summary>Is the Free Plan really free?</summary><p>Yes. You get one full lecture translation each week plus basic quizzes, flashcards, worked math and the timetable. There is no trial and no card needed.</p></details>
+  <details><summary>Is StudyBridge really free?</summary><p>Yes. Right now every feature is free and unlimited for every student, on the website and in Telegram. There are no plans, no trial and no card needed.</p></details>
   <details><summary>Which languages are supported?</summary><p>English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target. Arabic is shown right-to-left.</p></details>
   <details><summary>Will my formulas survive translation?</summary><p>Yes. Formulas, code and markdown are kept untouched while the surrounding explanation is translated.</p></details>
-  <details><summary>Can I cancel or get a refund?</summary><p>You can cancel a subscription at any time and keep access until the period ends. First-time Pro subscribers can ask for a refund within 14 days. The Exam Cram Pass can be refunded within 7 days. Details are in the <a class="lnk" href="/refund">Refund Policy</a>.</p></details>
-  <details><summary>Is there a Telegram bot?</summary><p>Yes. The StudyBridge bot translates lectures, solves math, searches papers and sends deadline reminders. It uses the same account and plan as the website, and anything you save there appears in your Notes here.</p></details>
+  <details><summary>Is there a Telegram bot?</summary><p>Yes. The StudyBridge bot translates lectures, solves math, searches papers and sends deadline reminders. It uses the same account as the website, and anything you save there appears in your Notes here.</p></details>
   <details><summary>Is my study material private?</summary><p>Your lectures belong to your account. To translate them, the text you submit is processed by AI providers. Read the <a class="lnk" href="/privacy">Privacy Policy</a> for details.</p></details>
  </section>
 </div>
@@ -228,7 +220,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
 <script>
 const $=(s,e=document)=>e.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---- fill these in (see setup steps): public values, safe to publish ---- */
-const CFG={supabaseUrl:"https://cxaddfnoiopjkkllpjfy.supabase.co",supabaseKey:"sb_publishable_TFmMOqI-GR2f5qyb-96fqQ_vLuWFhSj",turnstileKey:"",checkout:{pro:"",cram:""},billing:"",telegramBot:""};  // telegramBot: your bot username without @, e.g. "StudyBridgeBot"
+const CFG={supabaseUrl:"https://cxaddfnoiopjkkllpjfy.supabase.co",supabaseKey:"sb_publishable_TFmMOqI-GR2f5qyb-96fqQ_vLuWFhSj",turnstileKey:"",telegramBot:""};  // telegramBot: your bot username without @, e.g. "StudyBridgeBot"
 const HERO_IMAGE="";  // optional: put your own photo in the site folder (e.g. "hero.jpg") and write its name here
 const LEGAL={name:"Adera Learning (operated by Moses Adera)",email:"mosesadera777@gmail.com",country:"",providers:"Cloudflare Workers AI (and, if the operator has enabled them, Groq or DeepSeek)",version:"2026-12-01"};
 const LANGS={en:"English",ru:"Russian",zh:"Chinese (Simplified)",fr:"French",es:"Spanish",ar:"Arabic",pt:"Portuguese"};
@@ -247,7 +239,7 @@ async function api(body){
  if(sb){const s=(await sb.auth.getSession()).data.session;if(s)hd.Authorization="Bearer "+s.access_token}
  let r,d;try{r=await fetch(API,{method:"POST",headers:hd,body:JSON.stringify(body)});d=await r.json()}catch(e){throw Error("Could not reach the AI service. Check your connection and that you opened the main site address.")}
  if(r.status===401){if(sb)sb.auth.signOut();throw Error("Your session expired. Please sign in again.")}
- if(r.status===402){upgradeModal(d.error||"This needs a Pro plan.");throw Error(d.error||"Upgrade required")}
+ if(r.status===402||r.status===429)throw Error("The AI service is busy right now. Please try again in a minute.");
  if(!r.ok||d.error)throw Error(d.error||"AI error");return d}
 async function callAI(prompt,json,img,meta){const image=img?await prep(img):null;const d=await api({prompt,json,image,...(meta||{})});lastProvider=d.provider;return d.text}
 const newId=()=>Math.random().toString(36).slice(2,9);
@@ -390,7 +382,7 @@ async function startRun(l){
  const lang=S.tgt,src=S.src,n=l.chunks.length;
  if(RUN.on){if(RUN.id===l.id&&RUN.lang===lang&&!RUN.stop)return;RUN.stop=true;while(RUN.on)await new Promise(r=>setTimeout(r,300))}
  if(src!=="auto"&&src===lang){paintLec(l);return}
- if(!lecAllowed(l)){upgradeModal("You have used your free lecture translation for this week. Pro translates unlimited lectures in all 7 languages.");paintLec(l);return}lecUse(l);
+ 
  const arr=l.tr[lang]||(l.tr[lang]=new Array(n).fill(null));
  RUN={id:l.id,lang,stop:false,on:true};l.err="";paintLec(l);
  let nx=0;const pick=()=>{while(nx<n&&arr[nx])nx++;return nx<n?nx++:-1};
@@ -478,22 +470,22 @@ function vMath(m){
 const GEN={quiz:['{"items":[{"q":"","options":["","","",""],"answer":0,"why":""}]}',"8 multiple-choice questions (formulas in LaTeX)"],cards:['{"items":[{"front":"","back":""}]}',"12 flashcards (term or question on front, short answer on back)"],mock:['{"items":[{"q":"","a":""}]}',"6 mock exam questions with model answers"],oral:['{"items":[{"ru":"question in Russian","en":"same question in the study language","a_en":"simple answer in the study language","a_ru":"basic Russian answer to say aloud"}]}',"8 questions a professor might ask in an oral exam, with simple answers"]};
 function vEx(m){
  head(m,"Exam Prep","Practice for the selected subject and unit.");filt(m);
- tabs("ex",[["quiz","Quiz"],["cards","Flashcards"],["mock","Mock exam"],["oral","Oral defense"+(isPro()?"":" · Pro")],["cheat","Cheat sheet"],["mine","My cards"]],m);const k=sub.ex,ck=k+key();if(k==="mine")return vMine(m);
+ tabs("ex",[["quiz","Quiz"],["cards","Flashcards"],["mock","Mock exam"],["oral","Oral defense"],["cheat","Cheat sheet"],["mine","My cards"]],m);const k=sub.ex,ck=k+key();if(k==="mine")return vMine(m);
  if(k==="cheat"){
   const c=card(m,`<p class="mu">Compiles key formulas, definitions and code syntax from the selected unit (or whole subject).</p><button class="b" id="go">${cache[ck]?"Regenerate":"Generate"} cheat sheet</button><div id="o" class="mu"></div>`),o=$("#o",c);
   $("#go",c).onclick=ev=>{if(!need())return;run(ev.target,o,async()=>{o.textContent="Compiling…";cache[ck]=await aiJ(`Compile a compact exam cheat sheet from the material: all key formulas (LaTeX, inside $...$), definitions, rules and code syntax, grouped under short headings, one line per item.\nFormat: {"title":"","sections":[{"h":"","items":[""]}]}\n\nMATERIAL:\n${mat()}`);render()})};
   const r=cache[ck];if(!r)return;
   const body=r.sections.map(s=>`<h3>${esc(s.h)}</h3><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join(""),t=(sj(S.f.s)?.name||"")+" "+(un(S.f.u)?.name||"")+" "+(r.title||"Cheat sheet");
   const sc=card(m,`<h2>${esc(t)}</h2>${body}<button class="b" id="p">Export PDF</button><button class="b g" id="sv">Save to Notes</button>`);
-  $("#p",sc).onclick=()=>{if(needPro("PDF export"))printSheet(sheetHead(t,"Cheat sheet")+'<div class="sh-c">'+body+"</div>"+sheetFoot(),t)};$("#sv",sc).onclick=()=>note(t,r.sections.map(s=>s.h+"\n"+s.items.join("\n")).join("\n\n"));
+  $("#p",sc).onclick=()=>{printSheet(sheetHead(t,"Cheat sheet")+'<div class="sh-c">'+body+"</div>"+sheetFoot(),t)};$("#sv",sc).onclick=()=>note(t,r.sections.map(s=>s.h+"\n"+s.items.join("\n")).join("\n\n"));
   return}
  const c=card(m,`<button class="b" id="go">${cache[ck]?"Regenerate":"Generate"}</button><div id="o" class="mu"></div><div id="v"></div>`),o=$("#o",c),v=$("#v",c);
- $("#go",c).onclick=ev=>{if(k==="oral"&&!needPro("Oral Defense prep"))return;if(!need())return;run(ev.target,o,async()=>{o.textContent="Generating…";const r=await aiJ(`From the material, create ${GEN[k][1]}. Format: ${GEN[k][0]}\n\nMATERIAL:\n${mat()}`,{kind:k==="oral"?"oral":undefined});cache[ck]=r.items;cache.i=0;render()})};
+ $("#go",c).onclick=ev=>{if(!need())return;run(ev.target,o,async()=>{o.textContent="Generating…";const r=await aiJ(`From the material, create ${GEN[k][1]}. Format: ${GEN[k][0]}\n\nMATERIAL:\n${mat()}`,{kind:k==="oral"?"oral":undefined});cache[ck]=r.items;cache.i=0;render()})};
  const it=cache[ck];if(!it)return;
  if(k==="quiz"){let okc=0,dn=0;v.innerHTML=it.map((x,n)=>`<div style="margin:14px 0"><b>${n+1}. ${esc(x.q)}</b>${x.options.map((op,j)=>`<button class="opt" data-n="${n}" data-j="${j}">${esc(op)}</button>`).join("")}<div class="mu" id="w${n}"></div></div>`).join("")+'<p id="sc"></p>';
   v.onclick=e=>{const b=e.target.closest(".opt");if(!b||b.parentNode.dataset.d)return;b.parentNode.dataset.d=1;const n=+b.dataset.n,j=+b.dataset.j,x=it[n];b.classList.add(j===x.answer?"ok":"no");if(j===x.answer){okc++;addXP(10);forgive(x)}else miss(x);b.parentNode.querySelectorAll(".opt")[x.answer].classList.add("ok");$("#w"+n,v).textContent=x.why;mj(v);
    if(++dn===it.length){const p=Math.round(okc/it.length*100);(S.scores[S.f.s]=S.scores[S.f.s]||[]).push(p);bump("quiz");$("#sc",v).textContent=`Done! Score: ${okc}/${it.length} (${p}%) — saved to your readiness bar.`}}}
- if(k==="cards"){const i=cache.i%it.length;v.innerHTML=`<div class="card fc" id="fc">${esc(it[i].front)}</div><div class="mu">Card ${i+1}/${it.length} — tap to flip</div><button class="b g" id="pv">Back</button><button class="b" id="nx">Next</button><button class="b g" id="svc">Save all to My cards</button><button class="b g" id="anki">Anki CSV</button><button class="b g" id="pdfc">Print sheet</button>`;let f=0;$("#fc",v).onclick=()=>{f=!f;$("#fc",v).textContent=f?it[i].back:it[i].front;mj(v)};$("#nx",v).onclick=()=>{cache.i=i+1;render()};$("#anki",v).onclick=()=>{if(needPro("Anki export"))exportAnki(it.map(x=>({f:x.front,b:x.back,tag:sj(S.f.s)?sj(S.f.s).name:""})),"studybridge-flashcards")};$("#pdfc",v).onclick=()=>{if(needPro("PDF export"))printCards(it.map(x=>({f:x.front,b:x.back})),"Flashcards")};$("#svc",v).onclick=()=>{it.forEach(x=>S.cards.unshift({id:newId(),sid:S.f.s,uid:S.f.u,f:x.front,b:x.back}));save();alert(it.length+" cards saved to My cards")};$("#pv",v).onclick=()=>{cache.i=i+it.length-1;render()}}
+ if(k==="cards"){const i=cache.i%it.length;v.innerHTML=`<div class="card fc" id="fc">${esc(it[i].front)}</div><div class="mu">Card ${i+1}/${it.length} — tap to flip</div><button class="b g" id="pv">Back</button><button class="b" id="nx">Next</button><button class="b g" id="svc">Save all to My cards</button><button class="b g" id="anki">Anki CSV</button><button class="b g" id="pdfc">Print sheet</button>`;let f=0;$("#fc",v).onclick=()=>{f=!f;$("#fc",v).textContent=f?it[i].back:it[i].front;mj(v)};$("#nx",v).onclick=()=>{cache.i=i+1;render()};$("#anki",v).onclick=()=>{exportAnki(it.map(x=>({f:x.front,b:x.back,tag:sj(S.f.s)?sj(S.f.s).name:""})),"studybridge-flashcards")};$("#pdfc",v).onclick=()=>{printCards(it.map(x=>({f:x.front,b:x.back})),"Flashcards")};$("#svc",v).onclick=()=>{it.forEach(x=>S.cards.unshift({id:newId(),sid:S.f.s,uid:S.f.u,f:x.front,b:x.back}));save();alert(it.length+" cards saved to My cards")};$("#pv",v).onclick=()=>{cache.i=i+it.length-1;render()}}
  if(k==="mock")v.innerHTML=it.map(x=>`<details style="margin:10px 0"><summary><b>${esc(x.q)}</b></summary><p class="out">${esc(x.a)}</p></details>`).join("");
  if(k==="oral")v.innerHTML=it.map(x=>`<details style="margin:10px 0"><summary><b>${esc(x.ru)}</b>${spk(x.ru,"ru")} <span class="mu">${esc(x.en)}</span></summary><p class="out"><b>${TN()}:</b> ${esc(x.a_en)}${spk(x.a_en,S.tgt)}</p><p class="out"><b>По-русски:</b> ${esc(x.a_ru)}${spk(x.a_ru,"ru")}</p></details>`).join("")}
 
@@ -510,8 +502,8 @@ function vMine(m){
  const l=S.cards.filter(match);
  $("#add",a).onclick=()=>{const f=$("#f",a).value.trim(),b=$("#b",a).value.trim();if(!f||!b)return;S.cards.unshift({id:newId(),sid:S.f.s,uid:S.f.u,f,b});save();render()};
  $("#rv",a).onclick=()=>{if(!l.length)return alert("Add some cards first.");setLast({type:"cards",sid:S.f.s,uid:S.f.u,force:1});cache.rv={flip:false,list:l.slice().sort(()=>Math.random()-.5)};render()};
- $("#ank",a).onclick=()=>{if(!l.length)return toast("Add some cards first.");if(needPro("Anki export"))exportAnki(l.map(c=>({f:c.f,b:c.b,tag:sj(c.sid)?sj(c.sid).name:""})),"my-cards")};
- $("#prc",a).onclick=()=>{if(!l.length)return toast("Add some cards first.");if(needPro("PDF export"))printCards(l.map(c=>({f:c.f,b:c.b})),"My flashcards")};
+ $("#ank",a).onclick=()=>{if(!l.length)return toast("Add some cards first.");exportAnki(l.map(c=>({f:c.f,b:c.b,tag:sj(c.sid)?sj(c.sid).name:""})),"my-cards")};
+ $("#prc",a).onclick=()=>{if(!l.length)return toast("Add some cards first.");printCards(l.map(c=>({f:c.f,b:c.b})),"My flashcards")};
  const rv=cache.rv;
  if(rv){const c=card(m,rv.list.length?`<div class="card fc" id="fc">${esc(rv.flip?rv.list[0].b:rv.list[0].f)}</div><div class="mu">${rv.list.length} left — tap the card to flip</div><button class="b" id="ok">Got it</button><button class="b g" id="ag">Again</button><button class="b g" id="st">Stop</button>`:`<h3>All cards reviewed</h3><button class="b g" id="st">Close</button>`);
   const fc=$("#fc",c);if(fc)fc.onclick=()=>{rv.flip=!rv.flip;render()};
@@ -537,7 +529,7 @@ function addXP(n,plan){const t=dstr(new Date());S.xp=Math.max(0,(S.xp||0)+n);if(
  save();const e=$("#stats");if(e)e.innerHTML=statsHTML()}
 const syncHTML=()=>{const m={saved:["check","All changes saved"],saving:["sync","Saving…"],offline:["cloudoff","Offline · will retry"],local:["device","Saved on this device"]},[i,t]=m[Sync.st]||m.local;return ic(i)+"<span>"+t+"</span>"};
 const statsHTML=()=>{const g=Math.min(50,dailyXP()),p=Math.round(g/50*100);
- return `<div class="pills"><span class="st fire" title="Day streak">${ic("flame")}${streak()}<span class="lbl"> day streak</span></span><span class="st xp" title="Total XP">${ic("star")}${S.xp||0}<span class="lbl"> XP</span></span></div><div class="goal"><div class="mu small">Daily goal · ${g} of 50 XP</div><div class="bar"><i style="width:${p}%;background:var(--hi)"></i></div></div><div class="tail"><span class="sync">${syncHTML()}</span>${U&&!isPro()?`<button class="pill" id="up" type="button" title="Upgrade to Pro">${ic("zap")}<span>Upgrade<span class="lbl"> to Pro</span></span></button>`:""}${U?`<button class="st acc" id="acc" aria-label="Account">${ic("user")}<span class="lbl">Account</span></button>`:""}</div>`};
+ return `<div class="pills"><span class="st fire" title="Day streak">${ic("flame")}${streak()}<span class="lbl"> day streak</span></span><span class="st xp" title="Total XP">${ic("star")}${S.xp||0}<span class="lbl"> XP</span></span></div><div class="goal"><div class="mu small">Daily goal · ${g} of 50 XP</div><div class="bar"><i style="width:${p}%;background:var(--hi)"></i></div></div><div class="tail"><span class="sync">${syncHTML()}</span>${U?`<button class="st acc" id="acc" aria-label="Account">${ic("user")}<span class="lbl">Account</span></button>`:""}</div>`};
 
 /* daily checklist: ticks itself when you do the activity, or tick it by hand */
 const DP=[{k:"tr",t:"Translate 1 lecture section",xp:15},{k:"cards",t:"Review 10 flashcards",xp:15,n:10},{k:"quiz",t:"Complete 1 practice quiz",xp:20}];
@@ -592,51 +584,19 @@ const focusMin=(sid,days=7)=>{let s=0;for(let i=0;i<days;i++)s+=S.log[sid+"|"+ds
 setInterval(()=>{if(!T.run)return;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));const e=$("#tm");if(e)e.textContent=fmt(T.left);
  if(T.left<=0){T.run=false;T.left=1500;const k=T.sid+"|"+dstr(new Date());S.log[k]=(S.log[k]||0)+25;addXP(25);toast("Session complete · +25 XP · 25 min added to "+(sj(T.sid)?sj(T.sid).name:"your subject"));if(view==="dash")render()}},1000);
 
-/* ---------- plans, gating, audio, exports, public routing (v6) ---------- */
-const PRICING={pro:{name:"Pro Student Plan"},cram:{name:"Exam Cram Pass"}};
-const FREE_LECTURES=1;
-let PLAN={plan:"free",until:null},NEXT=null;
-const planActive=()=>{const n=Date.now(),u=PLAN.until?Date.parse(PLAN.until):null;return(PLAN.plan==="pro"&&(!u||u>n))||(PLAN.plan==="cram"&&!!u&&u>n)};
-const isPro=()=>!CFG.supabaseUrl||planActive();                 // with accounts switched off (local dev) nothing is gated
-const planName=()=>planActive()?PRICING[PLAN.plan].name:"Free Plan";
+/* ---------- audio, exports, public routing (v6) ---------- */
+// StudyBridge is 100% free for now: no plans, no gating, no usage limits.
+let NEXT=null;
 const repaintStats=()=>{const e=$("#stats");if(e)e.innerHTML=statsHTML()};
-async function loadPlan(){
- if(!sb||!U)return;
- try{const {data}=await sb.from("entitlements").select("plan,pro_until").eq("user_id",U.id).maybeSingle();PLAN=data?{plan:data.plan,until:data.pro_until}:{plan:"free",until:null}}catch(e){PLAN={plan:"free",until:null}}
- repaintStats();
- let it=null;try{it=sessionStorage.getItem("sb_intent");sessionStorage.removeItem("sb_intent")}catch(e){}
- if(it&&!planActive())upgradeModal(it==="cram"?"You chose the Exam Cram Pass.":"You chose the Pro Student Plan.")}
-
-/* weekly free allowance: distinct lectures translated this ISO week */
-const weekKey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=t.getUTCFullYear();return y+"-W"+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,"0")};
-const usedLec=()=>{if(S.usage.wk!==weekKey())S.usage={wk:weekKey(),lec:[]};return S.usage.lec};
-const lecAllowed=l=>isPro()||usedLec().includes(l.id)||usedLec().length<FREE_LECTURES;
-function lecUse(l){const a=usedLec();if(!a.includes(l.id)){a.push(l.id);save()}}
-
-/* upgrade prompt + checkout hand-off */
-function upgradeModal(why){
- const o=modal(`<h3>Upgrade to Pro</h3>${why?`<p class="mu">${esc(why)}</p>`:""}<ul class="ticks"><li>Unlimited translations in all 7 languages</li><li>Oral Defense exam prep</li><li>Audio pronunciation</li><li>PDF and Anki export</li></ul>
- <div class="row"><div class="card" style="margin:0"><b>Pro Student Plan</b><div class="amt">$7<small>/mo</small></div><div class="mu small">Cancel any time.</div><button class="b go" data-buy="pro">Get Pro</button></div>
- <div class="card" style="margin:0"><b>Exam Cram Pass</b><div class="amt">$15<small> one-time</small></div><div class="mu small">30 days of Pro. No renewal.</div><button class="b g" data-buy="cram">Get the pass</button></div></div>
- <p class="mu small" id="um"></p><p class="mu small"><a class="lnk" href="/refund" target="_blank" rel="noopener">Refund Policy</a></p>`);
- o.addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(b)buy(b.dataset.buy,o)})}
-function buy(plan,o){
- const url=CFG.checkout[plan];
- if(url){const u=new URL(url);if(U){u.searchParams.set("prefilled_email",U.email);u.searchParams.set("client_reference_id",U.id)}window.open(u.toString(),"_blank","noopener");return}
- $("#um",o).innerHTML=(CFG.telegramBot?`You can buy this plan now in our Telegram bot <a class="lnk" href="https://t.me/${esc(CFG.telegramBot)}" target="_blank" rel="noopener">@${esc(CFG.telegramBot)}</a> with Telegram Stars. It works here too once you sign in from the bot. `:"")+`Card payments on the website open soon. <a class="lnk" href="mailto:${esc(LEGAL.email)}?subject=${encodeURIComponent("StudyBridge "+PRICING[plan].name+" - notify me")}">Email us to join the waiting list.</a>`}
-const needPro=f=>{if(isPro())return true;upgradeModal(f+" is a Pro feature.");return false};
-function planBlock(){
- if(planActive()){const d=PLAN.until?Math.max(0,Math.ceil((Date.parse(PLAN.until)-Date.now())/864e5)):null;
-  return `<div class="plan"><b>${planName()}</b><div class="mu small">${PLAN.plan==="cram"?d+" day"+(d===1?"":"s")+" left. One-time pass, no renewal.":"Unlimited translations, Oral Defense, audio and exports."}</div><button class="b g" data-a="bill">${PLAN.plan==="cram"?"Switch to Pro":"Manage billing"}</button></div>`}
- const u=usedLec().length;
- return `<div class="plan"><b>Free Plan</b><div class="mu small">${u} of ${FREE_LECTURES} weekly lecture translations used</div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,u/FREE_LECTURES*100)}%"></i></div><button class="b go" data-a="up">Upgrade to Pro</button></div>`}
+// Called after sign-in (and wrapped by research.js / the Telegram Mini App). Nothing to load while everything is free.
+async function loadPlan(){if(!sb||!U)return;repaintStats()}
+function planBlock(){return `<div class="plan"><b>Free · all features unlocked</b><div class="mu small">Unlimited translations, AI tools, Oral Defense, audio, exports and the Telegram bot. No plans and no limits.</div></div>`}
 
 /* audio pronunciation (Web Speech API) */
 const VOICE={en:"en-US",ru:"ru-RU",zh:"zh-CN",fr:"fr-FR",es:"es-ES",ar:"ar-SA",pt:"pt-PT"};
 const detectLang=(t,pref)=>/[\u0400-\u04FF]/.test(t)?"ru":/[\u0600-\u06FF]/.test(t)?"ar":/[\u4e00-\u9fff]/.test(t)?"zh":(pref&&pref!=="auto"?pref:"en");
 const spk=(t,code)=>`<button class="spk" type="button" data-say="${esc(t)}" data-lang="${code}" title="Listen" aria-label="Listen to pronunciation">${ic("speaker")}</button>`;
 function speak(text,code){
- if(!needPro("Audio pronunciation"))return;
  const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast("Your browser cannot play speech.");
  ss.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\$\$?[^$]+\$\$?/g," formula ")),vs=ss.getVoices();u.lang=VOICE[code]||"en-US";
  const v=vs.find(x=>x.lang.replace("_","-")===u.lang)||vs.find(x=>x.lang.toLowerCase().startsWith(code));
@@ -653,7 +613,6 @@ async function printSheet(inner,title){
  const old=document.title,done=()=>{document.body.classList.remove("printing");a.remove();document.title=old;window.removeEventListener("afterprint",done)};
  document.title=title;window.addEventListener("afterprint",done);window.print()}
 function exportLecture(l){
- if(!needPro("PDF export"))return;
  const rows=(l.tr[S.tgt]||[]).filter(Boolean).flat(),from=S.src==="auto"?"Original":LANGS[S.src];
  if(!rows.length)return toast("Translate something first.");
  printSheet(sheetHead(l.title,`${from} → ${LANGS[S.tgt]} · ${l.date}`)+`<table class="sh-t"><thead><tr><th>${from}</th><th>${LANGS[S.tgt]}</th></tr></thead><tbody>${rows.map(p=>`<tr><td${colA("",S.src,p.ru)}>${esc(p.ru)}</td><td${colA("",S.tgt,p.en)}>${esc(p.en)}</td></tr>`).join("")}</tbody></table>`+sheetFoot(),l.title)}
@@ -667,7 +626,6 @@ function exportAnki(cards,name){
  const csv="\ufeff"+cards.map(c=>[ankiMath(c.f),ankiMath(c.b),(c.tag||"").replace(/\s+/g,"_")].map(csvCell).join(",")).join("\r\n");
  saveFile(name+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));toast("Saved. In Anki: File → Import, then tick “Allow HTML in fields”.")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;e.preventDefault();e.stopPropagation();speak(b.dataset.say,b.dataset.lang)});
-document.addEventListener("click",e=>{if(e.target.closest("#up"))upgradeModal("")});
 
 /* select tooltips (long course names are clipped with an ellipsis) */
 const tipSel=s=>{const o=s.options[s.selectedIndex];s.title=o?o.text:""};
@@ -680,7 +638,6 @@ function navTo(href){const u=new URL(href,location.origin);if(u.pathname+u.searc
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-link]");if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();navTo(a.getAttribute("href"))});
 function route(){
  const p=location.pathname.replace(/\/+$/,"")||"/";
- try{const pl=new URLSearchParams(location.search).get("plan");if(pl==="pro"||pl==="cram")sessionStorage.setItem("sb_intent",pl)}catch(e){}
  if(U){view=p==="/"||p==="/login"||p==="/signup"?"dash":pathView(p);return render()}
  if(!CFG.supabaseUrl){if(p==="/"||p==="/login"||p==="/signup")return showLanding();view=pathView(p);gate(false);return render()}
  if(p==="/")return showLanding();
@@ -698,7 +655,7 @@ function enter(user){
  U=user;SKEY="sb1:"+user.id;
  const old=localStorage.getItem("sb1");if(old&&!localStorage.getItem(SKEY)){localStorage.setItem(SKEY,old);localStorage.removeItem("sb1")}
  RUN.stop=true;cache={};chat=[];sub={tr:"bi",ex:"quiz"};view=pathView(NEXT||location.pathname);NEXT=null;loadState();const tl=user.user_metadata&&user.user_metadata.target_lang;if(LANGS[tl]&&!S._v){S.defTgt=S.tgt=tl}gate(false);render();Sync.pull();loadPlan()}
-function leave(){U=null;SKEY="sb1";S=defaults();RUN.stop=true;PLAN={plan:"free",until:null};try{history.replaceState({},"","/")}catch(e){}showLanding()}
+function leave(){U=null;SKEY="sb1";S=defaults();RUN.stop=true;try{history.replaceState({},"","/")}catch(e){}showLanding()}
 const pwScore=p=>(p.length>=12)+(p.length>=16)+(/[a-z]/.test(p)&&/[A-Z]/.test(p))+(/\d/.test(p)&&/[^\w\s]/.test(p));
 async function pwIssue(p,email){
  const n=(email.split("@")[0]||"").toLowerCase();
@@ -780,8 +737,6 @@ function accountModal(){
   if(a==="out"){o.remove();await sb.auth.signOut()}
   if(a==="all"){o.remove();await sb.auth.signOut({scope:"global"})}
   if(a==="sync"){say("Syncing…");await Sync.push(true);say(Sync.st==="saved"?"All changes saved.":Sync.st==="local"?"Cloud sync is not set up yet. Your data is saved on this device.":"Could not sync. It will retry.",Sync.st==="saved"?"ok":"mu")}
-  if(a==="up"){o.remove();upgradeModal("")}
-  if(a==="bill"){if(CFG.billing)window.open(CFG.billing,"_blank","noopener");else location.href="mailto:"+LEGAL.email+"?subject="+encodeURIComponent("StudyBridge billing")}
   if(a==="bk")saveFile("studybridge-backup.json",new Blob([JSON.stringify(S)],{type:"application/json"}));
   if(a==="del"){if($("#dc",o).value!=="DELETE")return say("Type DELETE to confirm.","err");try{await api({action:"delete-account"});localStorage.removeItem(SKEY);o.remove();await sb.auth.signOut()}catch(x){say(x.message,"err")}}})}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ov").forEach(o=>o.remove())});

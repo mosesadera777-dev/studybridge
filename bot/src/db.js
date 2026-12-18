@@ -1,23 +1,7 @@
 // Supabase adapter. Uses the SERVICE (secret) key, so it only ever runs inside this Worker.
-// It re-uses your existing tables: entitlements, lecture_usage (from plans.sql).
+// It uses telegram_links and study_inbox (sql/telegram.sql) plus Supabase Auth.
 
 import { HttpError } from "./auth.js";
-
-export const planActive = (ent, now = Date.now()) => {
-  if (!ent) return false;
-  const until = ent.pro_until ? Date.parse(ent.pro_until) : null;
-  return (ent.plan === "pro" && (!until || until > now)) || (ent.plan === "cram" && !!until && until > now);
-};
-
-export function isoWeek(d = new Date()) {
-  // ISO-8601 week, e.g. "2026-W49"
-  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - day);
-  const y = t.getUTCFullYear();
-  const week = Math.ceil(((t.getTime() - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
-  return `${y}-W${String(week).padStart(2, "0")}`;
-}
 
 export function makeDb(env) {
   const base = env.SUPABASE_URL.replace(/\/$/, "");
@@ -106,55 +90,6 @@ export function makeDb(env) {
       return link;
     },
 
-    // ---------- Plans ----------
-    async getEntitlement(userId) {
-      const rows = await req(`/rest/v1/entitlements?user_id=eq.${userId}&select=plan,pro_until&limit=1`);
-      return rows && rows[0] ? rows[0] : null;
-    },
-    // Adds `days` to the plan. If the user already has time left, the new time is added after it.
-    async grantPlan(userId, plan, days) {
-      const ent = await db.getEntitlement(userId);
-      const now = Date.now();
-      const left = planActive(ent, now) && ent.pro_until ? Date.parse(ent.pro_until) : now;
-      const until = new Date(Math.max(left, now) + days * 86400000).toISOString();
-      await req(`/rest/v1/entitlements?on_conflict=user_id`, {
-        method: "POST",
-        prefer: "resolution=merge-duplicates",
-        body: { user_id: userId, plan, pro_until: until, updated_at: new Date().toISOString() },
-      });
-      return until;
-    },
-
-    // ---------- Free-plan counters ----------
-    async claimLecture(userId, week, lectureId, limit) {
-      return req(`/rest/v1/rpc/claim_lecture`, { method: "POST", body: { p_user: userId, p_week: week, p_lecture: lectureId, p_limit: limit } });
-    },
-    async releaseLecture(userId, week, lectureId) {
-      await req(`/rest/v1/lecture_usage?user_id=eq.${userId}&week=eq.${week}&lecture_id=eq.${encodeURIComponent(lectureId)}`, { method: "DELETE" });
-    },
-    async bumpToolRun(userId, limit) {
-      return req(`/rest/v1/rpc/bump_tool_usage`, { method: "POST", body: { p_user: userId, p_limit: limit } }); // -1 = limit reached
-    },
-    async refundToolRun(userId) {
-      await req(`/rest/v1/rpc/refund_tool_usage`, { method: "POST", body: { p_user: userId } });
-    },
-
-    // ---------- Payments ----------
-    // Returns the stored payment row. `isNew` is false when Telegram re-sent the same payment.
-    async recordPayment(p) {
-      const rows = await req(`/rest/v1/telegram_payments?on_conflict=charge_id`, {
-        method: "POST",
-        prefer: "resolution=ignore-duplicates,return=representation",
-        body: p,
-      });
-      if (rows && rows[0]) return { ...rows[0], isNew: true };
-      const old = await req(`/rest/v1/telegram_payments?charge_id=eq.${encodeURIComponent(p.charge_id)}&select=*&limit=1`);
-      return { ...old[0], isNew: false };
-    },
-    async markPayment(chargeId, status) {
-      await req(`/rest/v1/telegram_payments?charge_id=eq.${encodeURIComponent(chargeId)}`, { method: "PATCH", body: { status } });
-    },
-
     // ---------- Telegram -> web sync ----------
     // Items saved in Telegram land in study_inbox; the website moves them into the user's notes on next load.
     async saveToInbox(userId, item) {
@@ -202,26 +137,14 @@ export function makeDb(env) {
       if (!hashed) throw new HttpError(500, "Could not create a sign-in token.");
       return { email: u.email, token_hash: hashed };
     },
-    // Moves a Telegram user onto a real web account. Plans are merged, nothing is lost.
+    // Moves a Telegram user onto a real web account. Saved items move with it, nothing is lost.
     async linkWebAccount(telegramId, webUserId, from) {
       const mine = await db.getLink(telegramId);
       const taken = await req(`/rest/v1/telegram_links?user_id=eq.${webUserId}&select=telegram_id&limit=1`);
       if (taken && taken[0] && Number(taken[0].telegram_id) !== Number(telegramId)) {
         throw new HttpError(409, "This StudyBridge account is already linked to a different Telegram account.");
       }
-      let mergedPlan = null;
       if (mine && mine.user_id && mine.user_id !== webUserId) {
-        const a = await db.getEntitlement(mine.user_id);
-        const b = await db.getEntitlement(webUserId);
-        const best = [a, b].filter((e) => planActive(e)).sort((x, y) => (Date.parse(y.pro_until || "2999-01-01") - Date.parse(x.pro_until || "2999-01-01")))[0];
-        if (best && !(b && b.plan === best.plan && b.pro_until === best.pro_until)) {
-          await req(`/rest/v1/entitlements?on_conflict=user_id`, {
-            method: "POST",
-            prefer: "resolution=merge-duplicates",
-            body: { user_id: webUserId, plan: best.plan, pro_until: best.pro_until, updated_at: new Date().toISOString() },
-          });
-          mergedPlan = best.plan;
-        }
         // things saved in Telegram before linking move to the web account
         await req(`/rest/v1/study_inbox?user_id=eq.${encodeURIComponent(mine.user_id)}`, { method: "PATCH", body: { user_id: webUserId } }).catch((e) => console.error("inbox move failed", e && e.message));
         // the hidden Telegram-only account must give up user_id (it is unique)
@@ -232,7 +155,7 @@ export function makeDb(env) {
         first_name: (from && from.first_name) || (mine && mine.first_name) || null,
         username: (from && from.username) || (mine && mine.username) || null,
       });
-      return { mergedPlan };
+      return { linked: true };
     },
   };
   return db;

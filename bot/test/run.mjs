@@ -109,7 +109,6 @@ const press = (from, data) => send({ update_id: ++mid, callback_query: { id: "cb
 const sent = (re) => tgCalls.filter((c) => c.method === "sendMessage" && re.test(c.body.text));
 const reset = () => { tgCalls = []; aiCalls = []; };
 const LONG = (n) => `Lecture ${n}: ` + "The derivative measures change. ".repeat(10);
-const PRO = new Date(Date.now() + 5 * 86400000).toISOString();
 
 // ---------- 1. webhook security ----------
 {
@@ -125,7 +124,7 @@ await say(A, "/start");
   ok(!!s, "/start sends welcome");
   const kbd = JSON.stringify(s.body.reply_markup);
   ok(kbd.includes('"web_app":{"url":"https://studybridge-6bd.pages.dev"}'), "/start has Mini App button");
-  ok(kbd.includes('"callback_data":"plans"'), "/start has plans button");
+  ok(!kbd.includes('"callback_data":"plans"') && /free and unlimited/.test(s.body.text), "/start says everything is free, no plans button");
 }
 
 // ---------- 3. /language ----------
@@ -137,34 +136,26 @@ await press(A, "sl:fr"); ok(sent(/Pick a different/).length === 0 && tgCalls.som
 await press(A, "sl:ar"); ok(sent(/Native language: French/).length === 1 && db.links.find((l) => l.telegram_id === 1001).target_lang === "ar", "languages saved");
 await press(A, "nl:en"); await press(A, "sl:ru");
 
-// ---------- 4. free plan: 1 lecture per week ----------
+// ---------- 4. everything free: unlimited lectures ----------
 reset();
-await say(A, LONG(1));
-ok(sent(/TRANSLATED TEXT/).length === 1, "first lecture translated");
-ok(sent(/free lecture for this week/).length === 1, "free-lecture note shown");
+for (let i = 1; i <= 4; i++) await say(A, LONG(i));
+ok(sent(/TRANSLATED TEXT/).length === 4, "4 different lectures in a row all translated (no weekly limit)");
+ok(sent(/free lecture|upgrade|Pro Student/i).length === 0, "no limit notes or upgrade prompts");
 ok(aiCalls.some((c) => /Translate into English/.test(c) && /Russian/.test(c)), "uses native/study languages");
-reset();
-await say(A, LONG(2));
-ok(sent(/used your 1 free lecture/).length === 1 && aiCalls.length === 0, "second lecture blocked, no AI cost");
-reset();
-await say(A, LONG(1));
-ok(sent(/TRANSLATED TEXT/).length === 1, "same lecture again is free");
-// failed AI run does not use the allowance
 const B = U(1002);
 globalThis.AI_FAIL = true; reset();
 await say(B, LONG(9));
 ok(sent(/Something went wrong/).length === 1, "AI failure is reported");
 globalThis.AI_FAIL = false; reset();
 await say(B, LONG(10));
-ok(sent(/TRANSLATED TEXT/).length === 1, "failed run did not use the free lecture");
+ok(sent(/TRANSLATED TEXT/).length === 1, "works again after a failed run");
 
-// ---------- 5. free plan: 5 tool runs per day ----------
+// ---------- 5. everything free: unlimited tool runs ----------
 reset();
-for (let i = 1; i <= 5; i++) await say(A, `solve x+${i}=5`);
-ok(sent(/Step 1: x=2/).length === 5, "5 maths runs allowed");
-await say(A, "solve x+9=5");
-ok(sent(/used your 5 free tool runs/).length === 1, "6th run blocked");
+for (let i = 1; i <= 8; i++) await say(A, `solve x+${i}=5`);
+ok(sent(/Step 1: x=2/).length === 8, "8 maths runs in a row allowed (no daily limit)");
 ok(aiCalls.some((c) => /Keep every formula|LaTeX/.test(c)), "maths prompt keeps LaTeX");
+ok(db.lec.length === 0 && db.tool.length === 0, "no usage counters are written");
 
 // ---------- 6. Word upload ----------
 reset();
@@ -172,61 +163,9 @@ const C = U(1003);
 await say(C, "", { text: undefined, document: { file_id: "f1", file_unique_id: "uq1", file_name: "lecture.docx", mime_type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", file_size: 100 } });
 ok(sent(/TRANSLATED TEXT/).length === 1 && aiCalls.some((c) => c.includes("Lecture on limits & series") && c.includes("$f(x)=x^2$")), "Word file read, formulas passed through unchanged");
 
-// ---------- 7. /oral and /quiz gating ----------
-reset();
-await say(A, "/oral");
-ok(sent(/part of the Pro Student Plan/).length === 1, "/oral locked on Free");
-
-// ---------- 8. payments ----------
-reset();
-await press(A, "buy:pro");
-{
-  const inv = tgCalls.find((c) => c.method === "sendInvoice").body;
-  ok(inv.currency === "XTR" && inv.prices.length === 1 && inv.prices[0].amount === 380 && !("provider_token" in inv), "Pro invoice: XTR, 380 Stars, no provider token");
-  ok(inv.payload === "pro:1001" && inv.title.length <= 32, "payload and title valid");
-}
-reset();
-await press(A, "buy:cram");
-ok(tgCalls.find((c) => c.method === "sendInvoice").body.prices[0].amount === 800, "Cram invoice is 800 Stars");
-
-const pre = (o) => send({ update_id: ++mid, pre_checkout_query: { id: "pc1", from: A, currency: "XTR", total_amount: 380, invoice_payload: "pro:1001", ...o } });
-reset(); await pre({});
-ok(tgCalls.find((c) => c.method === "answerPreCheckoutQuery").body.ok === true, "pre_checkout ok");
-reset(); await pre({ total_amount: 1 });
-ok(tgCalls.find((c) => c.method === "answerPreCheckoutQuery").body.ok === false, "pre_checkout wrong amount refused");
-reset(); await pre({ invoice_payload: "pro:999" });
-ok(tgCalls.find((c) => c.method === "answerPreCheckoutQuery").body.ok === false, "pre_checkout other user refused");
-
-const pay = (charge, tier = "pro", amount = 380) => say(A, undefined, { text: undefined, successful_payment: { currency: "XTR", total_amount: amount, invoice_payload: `${tier}:1001`, telegram_payment_charge_id: charge } });
-reset(); await pay("ch1");
-{
-  const link = db.links.find((l) => l.telegram_id === 1001);
-  const ent = db.ents.find((e) => e.user_id === link.user_id);
-  const days = (Date.parse(ent.pro_until) - Date.now()) / 86400000;
-  ok(ent.plan === "pro" && days > 29.9 && days < 30.1, "Pro granted for 30 days");
-  ok(sent(/is active until/).length === 1, "payment confirmation sent");
-  ok(db.pay[0].status === "granted", "payment marked granted");
-}
-reset(); await pay("ch1");
-{
-  const ent = db.ents.find((e) => e.user_id === db.links.find((l) => l.telegram_id === 1001).user_id);
-  ok(Math.round((Date.parse(ent.pro_until) - Date.now()) / 86400000) === 30 && db.pay.length === 1, "repeated payment update does not grant twice");
-}
-reset(); await pay("ch2", "pro", 380);
-{
-  const ent = db.ents.find((e) => e.user_id === db.links.find((l) => l.telegram_id === 1001).user_id);
-  ok(Math.round((Date.parse(ent.pro_until) - Date.now()) / 86400000) === 60, "second purchase adds 30 more days");
-}
-reset(); await pay("ch3", "pro", 5);
-ok(sent(/could not match/).length === 1 && db.pay.length === 2, "wrong amount is not granted");
-
-// ---------- 9. paid user: unlimited + /oral + /quiz ----------
-reset();
-await say(A, LONG(3)); await say(A, LONG(4));
-ok(sent(/TRANSLATED TEXT/).length === 2 && sent(/free lecture/).length === 0, "paid user: unlimited lectures");
+// ---------- 7. /oral, /quiz and audio for everyone ----------
 reset(); await say(A, "/oral");
-ok(sent(/Oral Defense practice/).length === 1 && sent(/Audio pronunciation is not switched on/).length === 1, "/oral works; no audio key -> text + notice");
-reset(); await say(A, "/oral", {}); // with audio key
+ok(sent(/Oral Defense practice/).length === 1 && sent(/Audio pronunciation is not switched on/).length === 1, "/oral works for every student; no audio key -> text + notice");
 const withTts = { ...env, TTS_API_KEY: "t" };
 reset();
 await send({ update_id: ++mid, message: { message_id: ++mid, from: A, chat: { id: 1001, type: "private" }, text: "/oral" } }, withTts);
@@ -236,8 +175,20 @@ reset(); await say(A, "/quiz");
   const polls = tgCalls.filter((c) => c.method === "sendPoll");
   ok(polls.length === 3 && polls[0].body.type === "quiz" && polls[0].body.correct_option_id === 1 && polls[0].body.options.length === 4, "/quiz sends 3 quiz polls");
 }
+
+// ---------- 8. no payments while StudyBridge is free ----------
+reset(); await say(A, "/upgrade");
+ok(sent(/100% free/).length === 1 && !tgCalls.some((c) => c.method === "sendInvoice"), "/upgrade explains it is free, no invoice");
+reset(); await say(A, "/plan");
+ok(sent(/100% free/).length === 1, "/plan explains it is free");
+reset(); await press(A, "buy:pro");
+ok(sent(/100% free/).length === 1 && !tgCalls.some((c) => c.method === "sendInvoice"), "old buy button sends no invoice");
 reset(); await press(A, "plans");
-ok(sent(/Your plan: Pro Student Plan/).length === 1, "plans screen shows current plan");
+ok(sent(/100% free/).length === 1, "old plans button explains it is free");
+reset(); await send({ update_id: ++mid, pre_checkout_query: { id: "pc1", from: A, currency: "XTR", total_amount: 380, invoice_payload: "pro:1001" } });
+ok(tgCalls.find((c) => c.method === "answerPreCheckoutQuery").body.ok === false, "stray pre_checkout is refused, nothing charged");
+reset(); await say(A, undefined, { text: undefined, successful_payment: { currency: "XTR", total_amount: 380, invoice_payload: "pro:1001", telegram_payment_charge_id: "ch1" } });
+ok(sent(/did not need to pay/).length === 1 && db.ents.length === 0, "unexpected payment gets a refund offer, grants nothing");
 
 // ---------- 10. writing tools ----------
 reset();
@@ -264,14 +215,11 @@ const api = (path, body, headers = {}) => worker.fetch(new Request("https://b" +
   ok(r.status === 200 && d.token_hash && d.type === "magiclink", "Mini App auto-login returns sign-in token");
   ok(r.headers.get("access-control-allow-origin") === "https://studybridge-6bd.pages.dev", "CORS limited to the site");
   const bad = await api("/api/telegram/auth", { initData: mkInit(U(2001)).replace("Test2001", "Evil") }); ok(bad.status === 401, "forged login rejected");
-  // linking: Telegram user 2001 has a hidden account; buy Pro there, then link to a web account
-  const shadow = db.links.find((l) => l.telegram_id === 2001).user_id;
-  db.ents.push({ user_id: shadow, plan: "pro", pro_until: PRO });
+  // linking: Telegram user 2001 has a hidden account; link it to a web account
   db.users.push({ id: "web1", email: "me@example.com", user_metadata: {} });
   const noTok = await api("/api/telegram/link", { initData: mkInit(U(2001)) }); ok(noTok.status === 401, "link needs a web session");
   const l = await api("/api/telegram/link", { initData: mkInit(U(2001)) }, { authorization: "Bearer tok_web1" }); const ld = await l.json();
-  ok(l.status === 200 && ld.merged_plan === "pro" && db.links.find((x) => x.telegram_id === 2001).user_id === "web1", "web account linked, plan merged");
-  ok(db.ents.find((e) => e.user_id === "web1").plan === "pro", "plan now on the web account");
+  ok(l.status === 200 && ld.linked === true && db.links.find((x) => x.telegram_id === 2001).user_id === "web1", "web account linked");
   const again = await api("/api/telegram/auth", { initData: mkInit(U(2001)) }); const ad = await again.json();
   ok(ad.email === "me@example.com", "after linking, Telegram signs into the web account");
   db.users.push({ id: "web2", email: "other@example.com", user_metadata: {} });
@@ -327,7 +275,7 @@ ok(sent(/cancelled/).length === 1, "/cancel");
 _resetRateLimits(); reset();
 const F = U(3003);
 for (let i = 0; i < 35; i++) await say(F, "/plan");
-ok(sent(/Free plan/).length === 30, "more than 30 updates a minute from one user are dropped");
+ok(sent(/100% free/).length === 30, "more than 30 updates a minute from one user are dropped");
 _resetRateLimits();
 // webhook hardening
 {
