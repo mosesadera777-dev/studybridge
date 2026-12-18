@@ -12,30 +12,8 @@ export const LANGS = {
 export const isLang = (c) => Object.prototype.hasOwnProperty.call(LANGS, c);
 export const langName = (c) => (LANGS[c] ? LANGS[c].name : "English");
 
-// Telegram Stars (currency "XTR"). `plan` matches the values in your `entitlements` table.
-export const PLANS = {
-  pro: {
-    plan: "pro",
-    stars: 380,
-    days: 30,
-    title: "Pro Student Plan (30 Days)",
-    description: "Unlimited 7-language lecture translation, Oral Defense prep, audio pronunciation and unlimited writing tools for 30 days.",
-  },
-  cram: {
-    plan: "cram",
-    stars: 800,
-    days: 30,
-    title: "Exam Cram Pass (30 Days)",
-    description: "All Pro features for 30 days. One-time payment, no renewal.",
-  },
-};
-
-export const FREE = {
-  lecturesPerWeek: 1,
-  toolRunsPerDay: 5,
-  // Which actions use up the 5 daily runs on the Free plan. Change to false to make one free.
-  countsAsToolRun: { write: true, math: true, quiz: true },
-};
+// StudyBridge is 100% free for now: there are no plans, tiers or usage limits.
+// (The old Telegram Stars plans were removed. Abuse is held back by the rate limits in RATE.)
 
 export const LIMITS = {
   maxTextChars: 12000,          // text sent in one message
@@ -53,3 +31,31 @@ export function langDefaults(from) {
   const native = isLang(lc) ? lc : "en";
   return { native_lang: native, target_lang: native === "ru" ? "en" : "ru" };
 }
+
+// Abuse protection (per Telegram user / per IP). Bind RATE_LIMITER in wrangler.toml for a global limit.
+export const RATE = {
+  updatesPerMinute: 30,   // messages + button presses from one Telegram user
+  lookupsPerMinute: 10,   // /papers, /wiki, /book
+  apiPerMinute: 20,       // Mini App sign-in / link calls from one IP
+};
+
+// The bot's command menu. scripts/telegram-setup.mjs sends this list to Telegram (setMyCommands).
+export const COMMANDS = [
+  ["start", "Start and open StudyBridge"],
+  ["help", "What I can do"],
+  ["translate", "Translate a lecture"],
+  ["math", "Solve a maths problem step by step"],
+  ["write", "Paraphrase, grammar, summarize, humanize"],
+  ["quiz", "Quick quiz from your last material"],
+  ["oral", "Oral defense practice with audio"],
+  ["papers", "Find academic papers (OpenAlex)"],
+  ["wiki", "Quick Wikipedia summary of a topic"],
+  ["book", "Find textbooks (Open Library)"],
+  ["save", "Save my last answer to StudyBridge notes"],
+  ["deadlines", "My upcoming exams and deadlines"],
+  ["alerts", "Turn daily deadline reminders on or off"],
+  ["link", "Connect your StudyBridge web account"],
+  ["language", "Choose your languages"],
+  ["cancel", "Cancel what I am waiting for"],
+  ["terms", "Terms, privacy and refunds"],
+];

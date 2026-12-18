@@ -20,3 +20,8 @@ mark{background:#f3dc9a;color:#3b2f10;border-radius:3px;padding:0 4px}
 .btn{display:inline-block;background:var(--ac);color:var(--on);border-radius:8px;padding:11px 22px;font-weight:600;text-decoration:none}
 footer{border-top:1px solid var(--bd);background:var(--sf);padding:22px 28px;color:var(--mu);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer nav{display:flex;gap:16px;flex-wrap:wrap}footer a{color:var(--mu)}footer a:hover{color:var(--ac)}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ac);color:var(--on);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}main:focus{outline:none}
+.list{padding-left:22px;margin:0 0 12px}.list li{margin:6px 0}
+@media(max-width:640px){.top{padding:14px 18px}main{padding:28px 18px 44px}h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

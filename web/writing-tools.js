@@ -417,7 +417,8 @@
   const baseRender = window.render;
   window.render = function () {
     if (view !== "wt") return baseRender.apply(this, arguments);
-    document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+    if (typeof navOn === "function") navOn();
+    else document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
     if (!location.hash && location.pathname !== ROUTES[view]) history.replaceState({ v: view }, "", ROUTES[view]);
     const m = $("#main");
     m.dataset.tgt = S.tgt;

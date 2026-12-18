@@ -71,10 +71,10 @@
     const key = "tg_linked_" + u.id;
     try { if (sessionStorage.getItem(key)) return; } catch (e) {}
     try {
-      const r = await post("/api/telegram/link", { initData: tg.initData }, session.access_token);
+      await post("/api/telegram/link", { initData: tg.initData }, session.access_token);
       try { sessionStorage.setItem(key, "1"); } catch (e) {}
       if (typeof loadPlan === "function") loadPlan();
-      say(r.merged_plan ? "Telegram linked. Your plan was added to this account." : "Telegram linked to this account.");
+      say("Telegram linked to this account.");
     } catch (e) {
       if (e.status === 409) { try { sessionStorage.setItem(key, "1"); } catch (x) {} say(e.message); }
       // other errors: stay quiet, it will try again next time the app opens

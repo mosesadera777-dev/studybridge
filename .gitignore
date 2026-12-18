@@ -1,8 +1,13 @@
-.env*
+.env
+.env.*
+!.env.example
+.dev.vars
 node_modules
+dist
 .next
 .open-next
 .wrangler
 __pycache__
 .venv
 .DS_Store
+coverage

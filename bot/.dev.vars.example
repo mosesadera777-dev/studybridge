@@ -1,0 +1,10 @@
+# Copy to bot/.dev.vars for `npm run dev` (wrangler) and `npm run poll` (local polling).
+# .dev.vars is git-ignored. Never commit real values.
+TELEGRAM_BOT_TOKEN=123456:replace-with-a-TEST-bot-token
+TELEGRAM_WEBHOOK_SECRET=replace_with_16_plus_random_chars
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_replace_me
+# Pick at least one AI key (Groq and Gemini have free tiers; Workers AI is not available in `npm run poll`)
+GROQ_API_KEY=
+GEMINI_API_KEY=
+AI_API_KEY=
+TTS_API_KEY=

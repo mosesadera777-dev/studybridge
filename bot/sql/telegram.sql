@@ -1,3 +1,5 @@
+-- NOTE: StudyBridge is free for now. Sections 2-4 (usage counters, Stars payments, limit helpers) are no longer
+-- used by the bot; they are kept so existing databases match. Only telegram_links and study_inbox are needed.
 -- StudyBridge · Telegram bot tables.
 -- Run once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- Run user_state.sql and plans.sql FIRST. This file re-uses your existing
@@ -103,3 +105,38 @@ from public.telegram_links l
 left join public.entitlements e on e.user_id = l.user_id
 left join public.tool_usage_daily t on t.user_id = l.user_id and t.day = (now() at time zone 'utc')::date;
 revoke all on public.telegram_accounts from anon, authenticated;
+
+-- ============================================================================
+-- v1.1 additions (safe to run again). Run this whole file after updating the bot.
+-- ============================================================================
+
+-- 6) New per-user bot fields: deadline alerts and the last answer (for /save).
+alter table public.telegram_links add column if not exists alerts            boolean not null default false;
+alter table public.telegram_links add column if not exists last_alert_on     date;
+alter table public.telegram_links add column if not exists last_output       text;
+alter table public.telegram_links add column if not exists last_output_title text;
+alter table public.telegram_links add column if not exists last_output_kind  text;
+alter table public.telegram_links add column if not exists last_output_url   text;
+create index if not exists telegram_links_alerts_idx on public.telegram_links (alerts) where alerts;
+
+-- 7) Telegram -> website inbox. The bot (service role) inserts; the signed-in website reads its own rows,
+--    copies them into the user's notes, then deletes them. Nobody can read another user's rows.
+create table if not exists public.study_inbox (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  kind        text not null default 'note' check (kind in ('note','paper','book','wiki')),
+  title       text not null check (char_length(title) <= 200),
+  body        text not null default '' check (char_length(body) <= 20000),
+  url         text check (url is null or char_length(url) <= 1000),
+  source      text not null default 'telegram',
+  created_at  timestamptz not null default now()
+);
+create index if not exists study_inbox_user_idx on public.study_inbox (user_id, created_at);
+alter table public.study_inbox enable row level security;
+drop policy if exists "own inbox: select" on public.study_inbox;
+create policy "own inbox: select" on public.study_inbox for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "own inbox: delete" on public.study_inbox;
+create policy "own inbox: delete" on public.study_inbox for delete to authenticated using ((select auth.uid()) = user_id);
+grant select, delete on public.study_inbox to authenticated;
+revoke insert, update on public.study_inbox from authenticated;
+revoke all on public.study_inbox from anon;

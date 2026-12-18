@@ -7,5 +7,7 @@ Disallow: /assignments
 Disallow: /exam-prep
 Disallow: /notes
 Disallow: /writing-tools
+Disallow: /library
+Disallow: /login
 
 Sitemap: https://studybridge-6bd.pages.dev/sitemap.xml
