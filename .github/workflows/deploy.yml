@@ -74,4 +74,5 @@ jobs:
         run: |
           sleep 10
           curl -fsS "$SITE_URL/telegram-miniapp.js" -o /dev/null && echo "website: Mini App script is live" || echo "::warning::could not fetch $SITE_URL/telegram-miniapp.js yet"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/library"); [ "$code" = 200 ] && echo "website: app links open directly" || echo "::warning::$SITE_URL/library answered $code (expected 200): check web/_redirects"
           curl -fsS "$BOT_URL/health?deep=1" || echo "::warning::bot health check failed"
