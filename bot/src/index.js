@@ -5,7 +5,9 @@ import { processJob } from "./handlers.js";
 import { handleUpdate } from "./updates.js";
 import { handleApi } from "./api.js";
 import { runDailyAlerts } from "./alerts.js";
-import { safeEqual, readJson, missingSecrets } from "./security.js";
+import { safeEqual, readJson, missingSecrets, validWebhookSecret, rateLimit } from "./security.js";
+import { pickProvider } from "./ai.js";
+import { makeDb } from "./db.js";
 
 export const REQUIRED_SECRETS = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"];
 
@@ -39,6 +41,38 @@ async function webhook(request, env, ctx) {
   return text("ok");
 }
 
+// GET /health          -> quick config check (no outside calls)
+// GET /health?deep=1   -> also checks the database tables and columns (rate limited)
+// Shows names of problems only, never secret values.
+async function health(request, env) {
+  const missing = missingSecrets(env, REQUIRED_SECRETS);
+  const problems = missing.map((m) => `secret ${m} is not set (npx wrangler secret put ${m})`);
+  if (env.TELEGRAM_WEBHOOK_SECRET && !validWebhookSecret(env.TELEGRAM_WEBHOOK_SECRET)) {
+    problems.push("TELEGRAM_WEBHOOK_SECRET must be 16-256 characters of A-Z a-z 0-9 _ - (Telegram rejects others)");
+  }
+  if (env.TELEGRAM_BOT_TOKEN && !/^\d+:[A-Za-z0-9_-]{30,}$/.test(env.TELEGRAM_BOT_TOKEN)) problems.push("TELEGRAM_BOT_TOKEN does not look like a BotFather token");
+  const ai = pickProvider(env);
+  if (ai === "none") problems.push("no AI provider: set GROQ_API_KEY or GEMINI_API_KEY, or keep the [ai] binding");
+  const report = { ok: false, version: "1.2.0", ai, queue: !!env.JOBS, rate_limit_binding: !!env.RATE_LIMITER, problems, database: "not checked" };
+  if (!env.JOBS) report.note = "No queue bound: long jobs run inline and may be cut off after 30 seconds.";
+  const deep = new URL(request.url).searchParams.get("deep") === "1";
+  if (deep && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+    const ip = request.headers.get("cf-connecting-ip") || "anon";
+    if (!(await rateLimit(env, `health:${ip}`, { limit: 6, windowSec: 60, binding: "API_LIMITER" }))) {
+      report.database = "skipped (rate limited, try again in a minute)";
+    } else {
+      const dbProblems = await makeDb(env).checkSchema().catch((e) => [`database unreachable: ${(e && e.message) || e}`]);
+      report.database = dbProblems.length ? "problems" : "ok";
+      problems.push(...dbProblems);
+    }
+  }
+  report.ok = problems.length === 0;
+  return new Response(JSON.stringify(report, null, 2), {
+    status: missing.length ? 503 : 200,
+    headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
@@ -47,13 +81,7 @@ export default {
       return webhook(request, env, ctx);
     }
     if (pathname.startsWith("/api/telegram/")) return handleApi(request, env);
-    if (pathname === "/health") {
-      const missing = missingSecrets(env, REQUIRED_SECRETS);
-      return new Response(JSON.stringify({ ok: missing.length === 0, missing, queue: !!env.JOBS, ai: !!(env.AI || env.AI_API_KEY || env.GROQ_API_KEY || env.GEMINI_API_KEY) }), {
-        status: missing.length ? 503 : 200,
-        headers: { "content-type": "application/json", "cache-control": "no-store" },
-      });
-    }
+    if (pathname === "/health") return health(request, env);
     return text("StudyBridge bot is running.");
   },
 

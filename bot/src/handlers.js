@@ -1,6 +1,7 @@
 import { Tg, kb } from "./telegram.js";
 import { LANGS, LIMITS, MAX_FILE_TEXT, RATE, isLang, langName, langDefaults } from "./config.js";
 import { makeDb } from "./db.js";
+import { TelegramError } from "./telegram.js";
 import { readIncoming } from "./files.js";
 import { translateLecture, workedMath, writingTool, oralQuestions, makeQuiz, WRITE_TOOLS } from "./ai.js";
 import { speak } from "./tts.js";
@@ -11,6 +12,16 @@ import { rateLimit } from "./security.js";
 const WEB = (env) => env.WEB_APP_URL || "https://studybridge-6bd.pages.dev";
 const openApp = (env, label = "📱 Open StudyBridge") => ({ text: label, web_app: { url: WEB(env) } });
 const SAVE_BTN = { text: "📌 Save to StudyBridge", callback_data: "save" };
+
+// Remembers the last answer for /save. Runs after the answer is sent and never breaks it:
+// a database hiccup must not cost the student a translation they already received.
+async function remember(db, telegramId, patch) {
+  try {
+    await db.saveLink(telegramId, patch);
+  } catch (e) {
+    console.error("could not remember the last answer", (e && e.message) || e);
+  }
+}
 
 // ---------------------------------------------------------------- routing
 export async function route(update, env, tg) {
@@ -188,8 +199,9 @@ async function lookup(kind, query, chat, from, link, env, tg, db) {
     console.error("lookup failed", kind, e && e.message);
     return tg.send(chat, "The library service is not answering right now. Please try again in a minute.");
   }
-  await db.saveLink(from.id, { last_output: text.slice(0, 20000), last_output_title: title.slice(0, 200), last_output_kind: kind === "papers" ? "paper" : kind, last_output_url: url });
-  return tg.send(chat, text, kb([[SAVE_BTN], [openApp(env)]]));
+  const sent = await tg.send(chat, text, kb([[SAVE_BTN], [openApp(env)]]));
+  await remember(db, from.id, { last_output: text.slice(0, 20000), last_output_title: title.slice(0, 200), last_output_kind: kind === "papers" ? "paper" : kind, last_output_url: url });
+  return sent;
 }
 
 async function saveLast(chat, from, env, tg, db) {
@@ -310,12 +322,16 @@ async function onContent(msg, env, tg, db) {
 }
 
 // ---------------------------------------------------------------- background jobs (queue consumer)
-const friendly = (e) => {
+export const friendly = (e) => {
   const m = String((e && e.message) || e);
   if (m === "FILE_TOO_BIG") return "That file is too big. Please send a file under 15 MB, or split it.";
   if (m === "UNSUPPORTED") return "I can read text, photos, PDF files and Word (.docx) files. Please send one of those.";
   if (m === "PDF_UNSUPPORTED") return "I cannot read PDF files with the current AI setup. Please send the lecture as a Word (.docx) or text file, or as photos of the pages.";
   if (m === "NO_AI_PROVIDER") return "The AI service is not set up yet. (Operator: set GROQ_API_KEY, GEMINI_API_KEY or AI_API_KEY, or enable Workers AI.)";
+  if (e && e.setup) return "StudyBridge is still being set up on our side, so I cannot save your work yet. Please try again a little later.";
+  if (/^The AI (did not|returned)/.test(m)) return m; // already written for the student
+  if (/AI error (429|503)|rate limit|overloaded|timed? ?out|aborted/i.test(m)) return "The AI is very busy right now. Please send it again in a minute.";
+  if (e instanceof TelegramError && /file is too big/i.test(e.description)) return "That file is too big for Telegram bots (20 MB). Please split it or send it as text.";
   return "Something went wrong on my side. Please try again in a minute.";
 };
 
@@ -353,7 +369,12 @@ async function runContent(job, env, tg, db) {
   // remember the study text for /oral and /quiz
   const material = (kind === "write" ? input.text : input.text || out || "").slice(0, LIMITS.materialChars);
   const title = kind === "lecture" ? "Lecture translation" : kind === "math" ? "Worked maths" : `Writing: ${job.tool}`;
-  await db.saveLink(from.id, {
+  const buttons = [[SAVE_BTN], [openApp(env, "📱 See formulas in StudyBridge")]];
+  if (kind !== "write") buttons.push([{ text: "🧠 Quiz me on this", callback_data: "quiz" }]);
+  const tip = kind === "write" ? "" : "\n\nFormulas appear as LaTeX here. Open StudyBridge to see them drawn properly.";
+  const answer = String(out || "").trim() || "I could not produce an answer this time. Please try again.";
+  const sent = await tg.send(chat, answer + tip, kb(buttons));
+  await remember(db, from.id, {
     last_material: material,
     last_material_at: new Date().toISOString(),
     last_output: String(out || "").slice(0, 20000),
@@ -361,11 +382,7 @@ async function runContent(job, env, tg, db) {
     last_output_kind: "note",
     last_output_url: null,
   });
-
-  const buttons = [[SAVE_BTN], [openApp(env, "📱 See formulas in StudyBridge")]];
-  if (kind !== "write") buttons.push([{ text: "🧠 Quiz me on this", callback_data: "quiz" }]);
-  const tip = kind === "write" ? "" : "\n\nFormulas appear as LaTeX here. Open StudyBridge to see them drawn properly.";
-  return tg.send(chat, out + tip, kb(buttons));
+  return sent;
 }
 
 async function runOral(job, env, tg, db) {
@@ -394,5 +411,14 @@ async function runQuiz(job, env, tg, db) {
   const link = await db.ensureUser(from, langDefaults(from));
   if (!link.last_material) return tg.send(chat, "Send me your lecture or notes first.");
   const qs = await makeQuiz(env, { material: link.last_material, native: link.native_lang, study: link.target_lang });
-  for (const q of qs) await tg.sendPoll(chat, { question: q.question, options: q.options, correct: q.correct, explanation: q.explanation });
+  let sent = 0;
+  for (const q of qs) {
+    try {
+      await tg.sendPoll(chat, { question: q.question, options: q.options, correct: q.correct, explanation: q.explanation });
+      sent++;
+    } catch (e) {
+      console.error("quiz question skipped", (e && e.message) || e); // one bad question must not stop the others
+    }
+  }
+  if (!sent) return tg.send(chat, "The AI wrote a quiz I could not send. Please press 🧠 Quiz me or send /quiz again.");
 }

@@ -1,15 +1,16 @@
 {
   "name": "studybridge-bot",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "poll": "node scripts/poll.mjs",
-    "deploy": "wrangler deploy",
+    "deploy": "node scripts/deploy.mjs",
     "setup:telegram": "node scripts/telegram-setup.mjs",
     "build": "wrangler deploy --dry-run --outdir ../dist/bot",
-    "test": "node test/run.mjs && node --test test/unit.test.mjs"
+    "test": "node test/run.mjs && node --test test/unit.test.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
     "wrangler": "^4"

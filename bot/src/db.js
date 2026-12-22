@@ -3,6 +3,21 @@
 
 import { HttpError } from "./auth.js";
 
+// Columns added by the v1.1 part of sql/telegram.sql. If that migration was not run, saving them fails
+// with PostgREST "Could not find the 'x' column", which used to break every answer. Now the bot drops
+// the unknown columns, keeps working, and logs which migration is missing.
+const MISSING_COLUMN = /Could not find the '([a-z_]+)' column/i;
+const MIGRATION_HINT = "Run bot/sql/telegram.sql in the Supabase SQL editor (it is safe to run again).";
+
+/** A database problem the operator must fix (missing table or column, wrong key). */
+export class DbSetupError extends HttpError {
+  /** @param {number} status @param {string} message */
+  constructor(status, message) {
+    super(status, message);
+    this.setup = true;
+  }
+}
+
 export function makeDb(env) {
   const base = env.SUPABASE_URL.replace(/\/$/, "");
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -31,12 +46,34 @@ export function makeDb(env) {
     if (raw) return { status: r.status, data };
     if (!r.ok) {
       const msg = (data && (data.message || data.msg || data.error_description || data.error)) || r.statusText;
+      const code = data && data.code;
+      // 42P01 / PGRST205: table missing. PGRST204: column missing. 401/403: wrong or missing service key.
+      if (code === "42P01" || code === "PGRST205" || code === "PGRST204" || r.status === 401 || r.status === 403) {
+        throw new DbSetupError(r.status >= 500 ? 502 : r.status, `Database setup: ${msg}. ${r.status === 401 || r.status === 403 ? "Check SUPABASE_SERVICE_ROLE_KEY (it must be the secret key)." : MIGRATION_HINT}`);
+      }
       throw new HttpError(r.status >= 500 ? 502 : r.status, `Database: ${msg}`);
     }
     return data;
   }
 
   const db = {
+    /** Checks the tables and columns the bot needs. Returns a list of problems (empty = all good). */
+    async checkSchema() {
+      const problems = [];
+      const probe = async (path, what) => {
+        try {
+          await req(path);
+        } catch (e) {
+          problems.push(`${what}: ${(e && e.message) || e}`);
+        }
+      };
+      await probe(`/rest/v1/telegram_links?select=telegram_id,user_id,native_lang,target_lang,pending,last_material&limit=1`, "telegram_links");
+      await probe(`/rest/v1/telegram_links?select=alerts,last_alert_on,last_output,last_output_title,last_output_kind,last_output_url&limit=1`, "telegram_links v1.1 columns");
+      await probe(`/rest/v1/study_inbox?select=id&limit=1`, "study_inbox");
+      await probe(`/rest/v1/user_state?select=user_id&limit=1`, "user_state");
+      return problems;
+    },
+
     // ---------- Telegram link rows ----------
     async getLink(telegramId) {
       const id = Number(telegramId);
@@ -46,12 +83,23 @@ export function makeDb(env) {
     },
     async saveLink(telegramId, patch) {
       if (!Number.isSafeInteger(Number(telegramId))) throw new HttpError(400, "Bad Telegram id");
-      const rows = await req(`/rest/v1/telegram_links?on_conflict=telegram_id`, {
-        method: "POST",
-        prefer: "resolution=merge-duplicates,return=representation",
-        body: { telegram_id: telegramId, ...patch, updated_at: new Date().toISOString() },
-      });
-      return rows[0];
+      let body = { telegram_id: telegramId, ...patch, updated_at: new Date().toISOString() };
+      for (let tries = 0; ; tries++) {
+        try {
+          const rows = await req(`/rest/v1/telegram_links?on_conflict=telegram_id`, {
+            method: "POST",
+            prefer: "resolution=merge-duplicates,return=representation",
+            body,
+          });
+          return (rows && rows[0]) || body;
+        } catch (e) {
+          const col = MISSING_COLUMN.exec((e && e.message) || "");
+          if (!col || tries >= 8 || !(col[1] in body) || col[1] === "telegram_id") throw e;
+          console.error(`telegram_links has no "${col[1]}" column; saving without it. ${MIGRATION_HINT}`);
+          body = { ...body };
+          delete body[col[1]];
+        }
+      }
     },
 
     // Makes sure this Telegram user has a StudyBridge account. Telegram-only users get a hidden one.
@@ -75,9 +123,14 @@ export function makeDb(env) {
       });
       let userId = res.data && res.data.id;
       if (!userId) {
-        // Account already exists (for example the link row was deleted): find it by email.
-        const list = await req(`/auth/v1/admin/users?page=1&per_page=1000`);
-        const found = ((list && list.users) || []).find((u) => u.email === email);
+        // Account already exists (for example the link row was deleted): find it by email, page by page.
+        let found = null;
+        for (let page = 1; page <= 50 && !found; page++) {
+          const list = await req(`/auth/v1/admin/users?page=${page}&per_page=1000`);
+          const users = (list && list.users) || [];
+          found = users.find((u) => u.email === email) || null;
+          if (users.length < 1000) break;
+        }
         if (!found) throw new HttpError(500, "Could not create the Telegram account. " + JSON.stringify(res.data).slice(0, 200));
         userId = found.id;
       }

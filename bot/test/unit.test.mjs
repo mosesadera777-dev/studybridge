@@ -133,3 +133,21 @@ test("command menu is valid for setMyCommands", () => {
     assert.ok(d.length >= 3 && d.length <= 256);
   }
 });
+
+test("sendPoll refuses a quiz Telegram would reject, before calling Telegram", async () => {
+  const { Tg } = await import("../src/telegram.js");
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, init) => { calls.push(JSON.parse(init.body)); return new Response(JSON.stringify({ ok: true, result: {} })); };
+  try {
+    const t = new Tg("1:x");
+    await assert.rejects(t.sendPoll(1, { question: "Q", options: ["a", ""], correct: 0 }), /BAD_QUIZ/);
+    await assert.rejects(t.sendPoll(1, { question: "Q", options: ["a", "b"], correct: 5 }), /BAD_QUIZ/);
+    await t.sendPoll(1, { question: "Q", options: [" a ", "b", "", "c"], correct: "1" });
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].options.map((o) => o.text), ["a", "b", "c"]);
+    assert.equal(calls[0].correct_option_id, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

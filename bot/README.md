@@ -65,17 +65,17 @@ In a terminal, inside this folder:
 ```
 npm install
 npx wrangler login
-npx wrangler queues create studybridge-bot-jobs
 npx wrangler secret put TELEGRAM_BOT_TOKEN
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put GROQ_API_KEY       # optional, free tier (or GEMINI_API_KEY, or AI_API_KEY for Anthropic)
 npx wrangler secret put TTS_API_KEY        # optional: turns on audio
-npx wrangler deploy
+npm run deploy                             # creates the job queue if needed, then deploys
 ```
 Each `secret put` asks you to paste the value. Wrangler prints your Worker address, for example
 `https://studybridge-bot.mosesadera777.workers.dev`. If yours is different, also change `BOT_URL` at the top of
-`web/telegram-miniapp.js` and the address in `web/_headers`. Check `https://<worker>/health`: it must say `"ok": true`.
+`web/telegram-miniapp.js` and the address in `web/_headers`. Check `https://<worker>/health?deep=1`: it must say
+`"ok": true`, and otherwise lists each problem (missing secret, missing table or column, no AI provider).
 With no AI key at all, the bot uses the free Cloudflare Workers AI (no PDFs in that mode).
 
 Optional: set `SUPPORT_CONTACT` in `wrangler.toml`. It is shown by `/paysupport`, which Telegram requires for paid bots.
@@ -88,6 +88,23 @@ npm run setup:telegram
 ```
 It sets the webhook, the command menu (from `src/config.js`) and the Mini App button. The last answer must show
 your Worker address and `"last_error_message": null`.
+
+### D1. The bot does not answer? Run the doctor
+```
+TELEGRAM_BOT_TOKEN="..." WORKER_URL="https://studybridge-bot.mosesadera777.workers.dev" npm run doctor
+```
+It changes nothing. It checks the token, where Telegram sends updates and the last delivery error, and the Worker's
+health report, then prints each problem with its fix. The usual causes:
+
+| Symptom (doctor output) | Cause | Fix |
+|---|---|---|
+| `no webhook is set` / points elsewhere | Telegram is not sending updates to this Worker | `npm run setup:telegram` |
+| `last delivery failed: 403` | `TELEGRAM_WEBHOOK_SECRET` differs between Wrangler and the webhook | put the same value in both, run setup again |
+| `last delivery failed: 503` / `secret … is not set` | Worker secrets missing | `npx wrangler secret put …` |
+| `telegram_links v1.1 columns` / `study_inbox` | `bot/sql/telegram.sql` was not (re)run | run it in the Supabase SQL editor |
+| `Worker runs an old version` | the last `wrangler deploy` failed (often: queue missing) | `npm run deploy` |
+
+Live logs while you send `/start`: `npx wrangler tail`. Every failed update is logged with its command and the reason.
 
 ### D2. Test locally with polling (optional)
 Make a second bot in @BotFather for testing. Then copy `.dev.vars.example` to `.dev.vars`, fill it in, and run `npm run poll`.

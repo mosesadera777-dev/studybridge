@@ -1,7 +1,7 @@
 // One place that processes a Telegram update. Used by the webhook (Cloudflare Worker) and by the
 // local long-polling runner (scripts/poll.mjs), so both modes behave exactly the same.
 
-import { route, checkPreCheckout } from "./handlers.js";
+import { route, checkPreCheckout, friendly } from "./handlers.js";
 
 /** Chat id an error message should go to, if any. */
 export function chatOf(update) {
@@ -26,8 +26,10 @@ export async function handleUpdate(update, env, tg) {
   try {
     await route(update, env, tg);
   } catch (e) {
-    console.error("update failed", (e && e.stack) || e);
+    const kind = update.callback_query ? `button ${update.callback_query.data}` : update.message && update.message.text && update.message.text.startsWith("/") ? update.message.text.split(/\s/)[0] : "message";
+    console.error(`update ${update.update_id} (${kind}) failed:`, (e && e.stack) || e);
     const chat = chatOf(update);
-    if (chat) await tg.send(chat, "Something went wrong on my side. Please try again in a minute.").catch(() => {});
+    if (update.callback_query) await tg.answerCallback(update.callback_query.id);
+    if (chat) await tg.send(chat, friendly(e)).catch((e2) => console.error("could not send the error message", (e2 && e2.message) || e2));
   }
 }
