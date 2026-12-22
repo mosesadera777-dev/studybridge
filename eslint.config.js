@@ -9,7 +9,7 @@ const appGlobals = Object.fromEntries(
 );
 
 export default [
-  { ignores: ["**/node_modules/**", "dist/**", "**/.wrangler/**"] },
+  { ignores: ["**/node_modules/**", "dist/**", "**/.wrangler/**", "web/js/**"] },
   js.configs.recommended,
   {
     rules: {
@@ -30,11 +30,16 @@ export default [
   },
   {
     // functions passed to page.evaluate() run in the browser
-    files: ["tests/e2e.mjs"],
+    files: ["tests/e2e.mjs", "scripts/screens.mjs"],
     languageOptions: { globals: { ...globals.browser, S: "readonly" } },
   },
   {
     files: ["web/**/*.js"],
     languageOptions: { sourceType: "script", globals: { ...globals.browser, ...appGlobals, view: "writable", module: "readonly" } },
+  },
+  {
+    // motion layer sources; bundled into web/js by scripts/bundle.mjs
+    files: ["web-src/**/*.js"],
+    languageOptions: { sourceType: "module", globals: { ...globals.browser, ...globals.es2022, view: "readonly" } },
   },
 ];

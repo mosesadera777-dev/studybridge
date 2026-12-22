@@ -27,6 +27,7 @@ jobs:
       - run: npm --prefix bot ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run bundle:check
       - run: npm test
       - run: npm run build
       - name: Browser end-to-end tests
