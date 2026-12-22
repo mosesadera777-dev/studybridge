@@ -327,6 +327,7 @@ export const friendly = (e) => {
   if (m === "FILE_TOO_BIG") return "That file is too big. Please send a file under 15 MB, or split it.";
   if (m === "UNSUPPORTED") return "I can read text, photos, PDF files and Word (.docx) files. Please send one of those.";
   if (m === "PDF_UNSUPPORTED") return "I cannot read PDF files with the current AI setup. Please send the lecture as a Word (.docx) or text file, or as photos of the pages.";
+  if (m === "AI_DAILY_LIMIT") return "Today's free AI allowance is used up. Please try again tomorrow. (Operator: add a free GROQ_API_KEY or GEMINI_API_KEY to remove this limit.)";
   if (m === "NO_AI_PROVIDER") return "The AI service is not set up yet. (Operator: set GROQ_API_KEY, GEMINI_API_KEY or AI_API_KEY, or enable Workers AI.)";
   if (e && e.setup) return "StudyBridge is still being set up on our side, so I cannot save your work yet. Please try again a little later.";
   if (/^The AI (did not|returned)/.test(m)) return m; // already written for the student

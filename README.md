@@ -46,6 +46,17 @@ Use a separate test bot from @BotFather. Telegram does not deliver updates to po
 2. **Bot:** follow `bot/README.md`. In short: `npx wrangler secret put …`, then `npm --prefix bot run deploy`, then `npm --prefix bot run setup:telegram`.
 3. **Website:** run `npm run build` and deploy `dist/web` to Cloudflare Pages. Optionally set `CFG.telegramBot` in `web/index.html` first.
 
+**Automatic deploys (recommended).** `.github/workflows/deploy.yml` deploys the website and the bot every time CI
+passes on `main`. Turn it on once in GitHub → Settings → Secrets and variables → Actions: add the secrets
+`CLOUDFLARE_API_TOKEN` (permissions: Cloudflare Pages Edit, Workers Scripts Edit, Queues Edit) and
+`CLOUDFLARE_ACCOUNT_ID`, and the variable `PAGES_PROJECT` if your Pages project is not called `studybridge`.
+Without them the workflow skips deploying and leaves a warning. Run it by hand from the Actions tab
+("Deploy" → "Run workflow"). If your Pages project is connected to Git in the Cloudflare dashboard instead,
+set its build output directory to `web` (or the build command to `npm run build` with output `dist/web`).
+
+**Is it live?** `curl https://<site>/telegram-miniapp.js` must return the script, and
+`TELEGRAM_BOT_TOKEN=… WORKER_URL=… npm --prefix bot run doctor` must report no problems.
+
 ## Configuration and secrets
 
 All secret names are listed in [`.env.example`](.env.example). Secrets are **never** stored in the repo:
