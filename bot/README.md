@@ -91,7 +91,7 @@ your Worker address and `"last_error_message": null`.
 
 ### D1. The bot does not answer? Run the doctor
 ```
-TELEGRAM_BOT_TOKEN="..." WORKER_URL="https://studybridge-bot.mosesadera777.workers.dev" npm run doctor
+npm run doctor   # paste the token when asked (it is not shown or saved in your shell history)
 ```
 It changes nothing. It checks the token, where Telegram sends updates and the last delivery error, and the Worker's
 health report, then prints each problem with its fix. The usual causes:
@@ -102,6 +102,7 @@ health report, then prints each problem with its fix. The usual causes:
 | `last delivery failed: 403` | `TELEGRAM_WEBHOOK_SECRET` differs between Wrangler and the webhook | put the same value in both, run setup again |
 | `last delivery failed: 503` / `secret … is not set` | Worker secrets missing | `npx wrangler secret put …` |
 | `telegram_links v1.1 columns` / `study_inbox` | `bot/sql/telegram.sql` was not (re)run | run it in the Supabase SQL editor |
+| `permission denied for table …` / `service_role has no access` | newer Supabase projects do not grant tables to `service_role` | run `bot/sql/telegram.sql` again (its last section adds the grants) |
 | `Worker runs an old version` | the last `wrangler deploy` failed (often: queue missing) | `npm run deploy` |
 
 Live logs while you send `/start`: `npx wrangler tail`. Every failed update is logged with its command and the reason.

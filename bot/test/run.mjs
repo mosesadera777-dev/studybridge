@@ -74,6 +74,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (m === "POST") { let l = db.links.find((x) => x.telegram_id === body.telegram_id); if (!l) { l = { native_lang: "en", target_lang: "ru", pending: null, last_material: null }; db.links.push(l); } Object.assign(l, body); return J([l]); }
     if (m === "PATCH") { const l = db.links.find((x) => String(x.telegram_id) === eq("telegram_id")); Object.assign(l, body); return J([l]); }
   }
+  if (p === "/rest/v1/study_inbox" && globalThis.NO_GRANT) return J({ code: "42501", message: "permission denied for table study_inbox" }, 401);
   if (p === "/rest/v1/study_inbox" && m === "GET") return globalThis.OLD_SCHEMA ? J({ code: "PGRST205", message: "Could not find the table 'public.study_inbox' in the schema cache" }, 404) : J([]);
   if (p === "/rest/v1/study_inbox") {
     if (m === "POST") { db.inbox.push({ ...body }); return J(null, 201); }
@@ -319,6 +320,10 @@ _resetRateLimits();
   globalThis.OLD_SCHEMA = false;
   const h2 = await worker.fetch(new Request("https://b/health?deep=1"), env, ctx); const hd2 = await h2.json();
   ok(hd2.ok === true && hd2.database === "ok", "deep health ok when the schema is complete");
+  globalThis.NO_GRANT = true;
+  const h3 = await worker.fetch(new Request("https://b/health?deep=1"), env, ctx); const hd3 = await h3.json();
+  globalThis.NO_GRANT = false;
+  ok(hd3.ok === false && hd3.problems.some((x) => /study_inbox/.test(x) && /service_role has no access/.test(x) && !/SUPABASE_SERVICE_ROLE_KEY/.test(x)), "deep health: missing table grants point to the SQL file, not the key");
   const hb = await worker.fetch(new Request("https://b/health"), { ...env, TELEGRAM_WEBHOOK_SECRET: "short" }, ctx); const hbd = await hb.json();
   ok(hbd.problems.some((x) => /TELEGRAM_WEBHOOK_SECRET must be/.test(x)), "health flags a webhook secret Telegram would reject");
   // Telegram 429: retried once, message still arrives

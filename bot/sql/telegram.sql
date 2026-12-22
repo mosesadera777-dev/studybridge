@@ -140,3 +140,14 @@ create policy "own inbox: delete" on public.study_inbox for delete to authentica
 grant select, delete on public.study_inbox to authenticated;
 revoke insert, update on public.study_inbox from authenticated;
 revoke all on public.study_inbox from anon;
+
+-- ============================================================================
+-- v1.2 (safe to run again): give the bot's service_role access to its tables.
+-- Newer Supabase projects no longer grant table privileges to service_role automatically, and without
+-- them the bot gets "permission denied for table ..." (the /health?deep=1 check reports it).
+-- ============================================================================
+grant select, insert, update, delete on public.telegram_links to service_role;
+grant select, insert, update, delete on public.study_inbox    to service_role;
+grant usage, select on sequence public.study_inbox_id_seq     to service_role;
+grant select, insert, update, delete on public.user_state     to service_role;
+

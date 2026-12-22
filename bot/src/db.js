@@ -8,6 +8,7 @@ import { HttpError } from "./auth.js";
 // the unknown columns, keeps working, and logs which migration is missing.
 const MISSING_COLUMN = /Could not find the '([a-z_]+)' column/i;
 const MIGRATION_HINT = "Run bot/sql/telegram.sql in the Supabase SQL editor (it is safe to run again).";
+const GRANT_HINT = "Run bot/sql/telegram.sql again in the Supabase SQL editor: its last section grants the bot access (safe to run again).";
 
 /** A database problem the operator must fix (missing table or column, wrong key). */
 export class DbSetupError extends HttpError {
@@ -48,6 +49,9 @@ export function makeDb(env) {
       const msg = (data && (data.message || data.msg || data.error_description || data.error)) || r.statusText;
       const code = data && data.code;
       // 42P01 / PGRST205: table missing. PGRST204: column missing. 401/403: wrong or missing service key.
+      // 42501: the key is fine but the service_role has no privileges on this table (newer Supabase
+      // projects no longer grant them automatically). Re-running the SQL file adds the grants.
+      if (code === "42501") throw new DbSetupError(r.status || 403, `Database setup: ${msg}. The service_role has no access to this table. ${GRANT_HINT}`);
       if (code === "42P01" || code === "PGRST205" || code === "PGRST204" || r.status === 401 || r.status === 403) {
         throw new DbSetupError(r.status >= 500 ? 502 : r.status, `Database setup: ${msg}. ${r.status === 401 || r.status === 403 ? "Check SUPABASE_SERVICE_ROLE_KEY (it must be the secret key)." : MIGRATION_HINT}`);
       }
