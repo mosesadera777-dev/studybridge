@@ -79,6 +79,39 @@ try {
     await p.close();
   }
 
+  // 1b. Motion layer (GSAP + lazy Three.js) and its reduced-motion fallback
+  {
+    const p = await newPage(false);
+    await p.goto(BASE + "/");
+    await p.waitForFunction(() => window.__motion && window.__motion.screen === "landing", null, { timeout: 8000 });
+    ok(true, "motion layer loads and follows the landing screen");
+    await p.waitForTimeout(2800);
+    ok(!(await p.evaluate(() => document.documentElement.classList.contains("motion-pending"))), "hero is revealed after the entrance");
+    ok(await p.locator(".lp-hero h1").isVisible(), "hero headline visible with motion");
+    ok((await p.locator(".lp-stage canvas.bridge-canvas").count()) === 1, "3D stage has its canvas");
+    await p.goto(BASE + "/login");
+    await p.waitForFunction(() => window.__motion.screen === "auth", null, { timeout: 5000 });
+    ok(true, "motion follows the switch to the sign-in screen");
+    await p.close();
+
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
+    const r = await ctx.newPage();
+    r.on("pageerror", (e) => errors.push(e.message));
+    await r.addInitScript(`window.__signedIn = false;` + FAKE_SUPABASE);
+    await r.route(/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|telegram\.org|challenges\.cloudflare\.com/, (x) => x.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await r.goto(BASE + "/");
+    await r.waitForFunction(() => window.__motion && window.__motion.screen === "landing", null, { timeout: 8000 });
+    const st = await r.evaluate(() => ({
+      pending: document.documentElement.classList.contains("motion-pending"),
+      three: !!document.querySelector(".is-3d"),
+      can: window.__motion.canRun3D(),
+      fallback: getComputedStyle(document.querySelector(".bridge-fallback")).opacity,
+      card: getComputedStyle(document.querySelector(".lp-card")).opacity,
+    }));
+    ok(!st.pending && !st.three && !st.can && Number(st.fallback) > 0.5 && st.card === "1", "reduced motion: content shown at once, static bridge, no WebGL");
+    await ctx.close();
+  }
+
   // 2. Library (signed in): search, save, saved tab, Telegram inbox
   {
     const p = await newPage(true);
@@ -114,6 +147,11 @@ try {
     const nav = await p.locator("#nav").boundingBox();
     ok(nav && nav.y > 700, "mobile navigation is pinned to the bottom");
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "no horizontal page overflow on mobile");
+    {
+      const n = await p.evaluate(() => { const b = [...document.querySelectorAll("#nav button")]; return { all: b.length, fit: b.every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) }; });
+      ok(n.all >= 8 && n.fit, "every section fits in the mobile navigation without scrolling");
+      ok(await p.evaluate(() => document.querySelector("#main").dataset.view === "dash" && window.render.__motion === true), "app views run through the motion layer");
+    }
     ok(await p.locator("#up").count() === 0 && await p.evaluate(() => typeof window.upgradeModal === "undefined" && typeof window.needPro === "undefined"), "no upgrade pill or paywall code");
     await p.click("#acc");
     ok(await p.evaluate(() => !!document.activeElement.closest(".dlg")), "dialog receives focus");

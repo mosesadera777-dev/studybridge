@@ -57,6 +57,14 @@ set its build output directory to `web` (or the build command to `npm run build`
 **Is it live?** `curl https://<site>/telegram-miniapp.js` must return the script, and
 `TELEGRAM_BOT_TOKEN=… WORKER_URL=… npm --prefix bot run doctor` must report no problems.
 
+## Design system and motion
+
+- **Styles:** `web/design.css` holds the design tokens (colour, type scale, 4-pt spacing, radii, tinted elevations, motion curves) for light and dark mode, plus every component style. It loads after the base styles inside `web/index.html`.
+- **Motion:** `web-src/motion.js` uses GSAP (ScrollTrigger, SplitText). Each screen (landing, sign-in, app) builds its animations inside a `gsap.context()` / `gsap.matchMedia()` and reverts them when the screen changes, so nothing leaks.
+- **3D:** `web-src/bridge3d.js` is the Three.js "bridge of light" in the hero and on the sign-in screen. Glyphs from the seven languages cross a bridge and change script, while maths symbols stay the same. It is one draw call with the pixel ratio capped. It loads lazily, pauses when off-screen or in a hidden tab, and is skipped entirely with reduced motion, Save-Data, low-end devices, inside Telegram, or `?no3d`; a static SVG shows instead.
+- **Build:** both files are bundled (self-hosted, no CDN) into `web/js/` with `npm run bundle`. Commit the output; CI runs `npm run bundle:check` and fails if `web/js` is out of date.
+- **Screenshots:** `node scripts/screens.mjs` saves design-review screenshots (desktop and phone) to `dist/screens`.
+
 ## Configuration and secrets
 
 All secret names are listed in [`.env.example`](.env.example). Secrets are **never** stored in the repo:

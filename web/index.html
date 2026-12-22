@@ -144,51 +144,85 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
 #printArea h1{font:600 20pt Georgia,serif;margin:4px 0;color:#111}#printArea .sh-s{color:#555;font-size:10pt}
 #printArea .sh-t{width:100%;border-collapse:collapse}#printArea .sh-t th,#printArea .sh-t td{border-bottom:1px solid #ccc;padding:6px 8px;vertical-align:top;width:50%;text-align:left}#printArea .sh-t tr{break-inside:avoid}#printArea .sh-t th{font-size:9pt;text-transform:uppercase;color:#555}
 #printArea .sh-c h3{font:600 13pt Georgia,serif;margin:14px 0 4px;color:#1f6b57;break-after:avoid}#printArea .sh-c li{break-inside:avoid;margin:3px 0}#printArea .sh-f{margin-top:18px;color:#777;font-size:9pt;border-top:1px solid #ccc;padding-top:6px}#printArea .text-right{text-align:right}#printArea .leading-relaxed{line-height:1.8}}
-</style></head><body data-screen="boot"><script>try{document.body.dataset.screen=location.pathname==="/"&&!/sb-[^,]*-auth-token/.test(Object.keys(localStorage).join())?"landing":"boot"}catch(e){document.body.dataset.screen="landing"}</script>
+</style><link rel="stylesheet" href="/design.css"><link rel="modulepreload" href="/js/motion.js"></head><body data-screen="boot"><script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("motion-pending");setTimeout(()=>document.documentElement.classList.remove("motion-pending"),2500)}}catch(e){}try{document.body.dataset.screen=location.pathname==="/"&&!/sb-[^,]*-auth-token/.test(Object.keys(localStorage).join())?"landing":"boot"}catch(e){document.body.dataset.screen="landing"}</script>
 <a class="skip" href="#main" id="skip">Skip to content</a>
 <div id="bootsk" aria-hidden="true"><div class="card"><i class="sk" style="width:40%;height:22px"></i><i class="sk" style="width:70%"></i></div><div class="card"><i class="sk"></i><i class="sk" style="width:85%"></i><i class="sk" style="width:60%"></i></div><div class="card"><i class="sk" style="width:75%"></i><i class="sk" style="width:50%"></i></div></div>
 <div id="landing">
 <header class="lp-nav">
  <a class="lp-brand" href="/" data-link><i data-ic="mark"></i>StudyBridge</a>
  <nav class="lp-links" aria-label="Main">
-  <a href="#features">Features</a><a href="#pricing">Free</a><a href="#faq">FAQ</a><a href="/about">About</a>
+  <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Free</a><a href="#faq">FAQ</a><a href="/about">About</a>
   <a href="/login" data-link>Log in</a><a class="b go" href="/signup" data-link>Start free</a>
  </nav>
 </header>
 <div class="lp-wrap" role="main" id="lp-main" tabindex="-1">
  <section class="lp-hero">
-  <div>
-   <h1>Study in Any Language. Understand in Yours.</h1>
-   <p class="lead">Translate full university lectures between English, Russian, Chinese, French, Spanish, Arabic and Portuguese. Work through math step by step, and rehearse oral exams with the questions your professor is likely to ask.</p>
-   <p><a class="b go lg" href="/signup" data-link>Start Studying Free</a><a class="b g lg" href="/login" data-link>Log in</a></p>
-   <p class="mu small">Every feature is free and unlimited for every student. No plans, no credit card.</p>
-   <div class="lp-chips" aria-label="Supported languages"><span>English</span><span>Русский</span><span>中文</span><span>Français</span><span>Español</span><span>العربية</span><span>Português</span></div>
+  <div class="lp-copy">
+   <p class="lp-eyebrow"><b>Free</b> Every tool unlocked for every student</p>
+   <h1>Study in any language. <span class="hl">Understand<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 50 4, 120 4, 197 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span> in yours.</h1>
+   <p class="lead">Translate full university lectures between seven languages with every formula kept exactly as written. Work through maths step by step, and rehearse the oral exam before you sit it.</p>
+   <p class="lp-cta"><a class="b go lg" href="/signup" data-link>Start studying free</a><a class="b g lg" href="/login" data-link>Log in</a></p>
+   <p class="lp-note"><i data-ic="check"></i>No plans, no credit card. Also in Telegram.</p>
+   <div class="lp-ticker" aria-label="Supported languages"><div class="lp-ticker-in"><span><i>A</i>English</span><span><i>Я</i>Русский</span><span><i>中</i>中文</span><span><i>é</i>Français</span><span><i>ñ</i>Español</span><span><i>ع</i>العربية</span><span><i>ã</i>Português</span><span aria-hidden="true"><i>A</i>English</span><span aria-hidden="true"><i>Я</i>Русский</span><span aria-hidden="true"><i>中</i>中文</span><span aria-hidden="true"><i>é</i>Français</span><span aria-hidden="true"><i>ñ</i>Español</span><span aria-hidden="true"><i>ع</i>العربية</span><span aria-hidden="true"><i>ã</i>Português</span></div></div>
   </div>
-  <div class="lp-demo" aria-hidden="true">
-   <div class="lp-demo-h"><b>Lecture 3 · Calculus</b><span class="chip" style="background:var(--ac)">Russian → English</span></div>
-   <div class="bi"><div class="ru">Пусть функция f(x) = x². Тогда её производная равна f′(x) = 2x.</div><div>Let the function f(x) = x². Then its derivative equals f′(x) = 2x.</div></div>
-   <div class="bi"><div class="ru">Предел последовательности существует, если она ограничена и монотонна.</div><div>A sequence has a limit if it is bounded and monotonic.</div></div>
-   <div class="lp-demo-f"><i data-ic="check"></i> Formulas kept exactly as written · saved for next time</div>
+  <div class="lp-stage" aria-hidden="true">
+   <canvas class="bridge-canvas"></canvas>
+   <svg class="bridge-fallback" viewBox="0 0 520 300" aria-hidden="true"><defs><linearGradient id="bfg" x1="0" x2="1"><stop offset="0" stop-color="var(--amber)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs><path d="M20 210 Q260 10 500 210" fill="none" stroke="url(#bfg)" stroke-width="2.5" stroke-linecap="round"/><path d="M10 222 H510" stroke="url(#bfg)" stroke-width="2.5" stroke-linecap="round"/><g stroke="url(#bfg)" stroke-width="1.2" opacity=".55"><path d="M80 222V160M140 222V118M200 222V95M260 222V88M320 222V95M380 222V118M440 222V160"/></g><g font-family="Literata,Georgia,serif" font-size="20" font-weight="600"><text x="34" y="190" fill="var(--amber)">Я</text><text x="96" y="140" fill="var(--amber)">中</text><text x="160" y="104" fill="var(--amber)">ع</text><text x="250" y="78" fill="currentColor">∫</text><text x="330" y="96" fill="var(--mint)">a</text><text x="400" y="132" fill="var(--mint)">b</text><text x="462" y="186" fill="var(--mint)">c</text></g></svg>
+   <div class="lp-demo">
+    <div class="lp-demo-h"><b>Lecture 3 · Calculus</b><span class="chip">Russian → English</span></div>
+    <div class="bi"><div class="ru">Пусть функция <span class="f">f(x) = x²</span>. Тогда её производная равна <span class="f">f′(x) = 2x</span>.</div><div>Let the function <span class="f">f(x) = x²</span>. Then its derivative equals <span class="f">f′(x) = 2x</span>.</div></div>
+    <div class="bi"><div class="ru">Предел последовательности существует, если она ограничена и монотонна.</div><div>A sequence has a limit if it is bounded and monotonic.</div></div>
+    <div class="lp-demo-f"><i data-ic="check"></i> Formulas kept exactly as written</div>
+   </div>
   </div>
  </section>
 
+ <section class="lp-stats" aria-label="StudyBridge in numbers">
+  <div class="lp-stat"><span class="stat-n" data-count="7">7</span><span>study languages, in any direction</span></div>
+  <div class="lp-stat"><span class="stat-n" data-count="250" data-fmt="M+">250M+</span><span>open papers and books to search</span></div>
+  <div class="lp-stat"><span class="stat-n" data-count="100" data-fmt="%">100%</span><span>free, with no limits</span></div>
+  <div class="lp-stat"><span class="stat-n" data-count="3">3</span><span>places to study: web, phone, Telegram</span></div>
+ </section>
+
  <section class="lp-sec" id="features">
+  <span class="lp-kicker">Features</span>
   <h2>Everything you need to pass the exam</h2>
   <p class="sub">Built for students who learn in a language that is not their first.</p>
-  <div class="lp-grid">
-   <div class="lp-card"><i data-ic="globe"></i><h3>Whole-lecture translation</h3><p>Paste, upload a PDF or Word file, or photograph your slides. Read the original beside your language. Translations are saved, so you never pay for the same pass twice.</p></div>
-   <div class="lp-card"><i data-ic="calc"></i><h3>Worked math, step by step</h3><p>Every step names the rule used and why, with a short summary you can say at the board. Generate a similar practice problem with new numbers.</p></div>
-   <div class="lp-card"><i data-ic="mic"></i><h3>Oral defense practice</h3><p>Likely professor questions with model answers in your language and in simple Russian to say aloud, with audio so you can hear the pronunciation.</p></div>
+  <div class="lp-grid lp-bento">
+   <div class="lp-card xl"><i data-ic="globe"></i><h3>Whole-lecture translation</h3><p>Paste, upload a PDF or Word file, or photograph your slides. Read the original beside your language. Every formula stays exactly as written, and translations are saved for next time.</p><div class="art" aria-hidden="true"><svg viewBox="0 0 480 220"><defs><linearGradient id="atr" x1="0" x2="1"><stop offset="0" stop-color="var(--amber)"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs><rect x="24" y="26" width="180" height="178" rx="16" fill="var(--sf2)" stroke="var(--bd)"/><rect x="276" y="26" width="180" height="178" rx="16" fill="var(--sf)" stroke="currentColor" stroke-opacity=".35"/><g fill="var(--amber)" opacity=".75"><rect x="44" y="52" width="120" height="8" rx="4"/><rect x="44" y="70" width="140" height="8" rx="4"/><rect x="44" y="124" width="100" height="8" rx="4"/><rect x="44" y="142" width="130" height="8" rx="4"/><rect x="44" y="160" width="80" height="8" rx="4"/></g><g fill="currentColor" opacity=".8"><rect x="296" y="52" width="130" height="8" rx="4"/><rect x="296" y="70" width="110" height="8" rx="4"/><rect x="296" y="124" width="140" height="8" rx="4"/><rect x="296" y="142" width="96" height="8" rx="4"/><rect x="296" y="160" width="120" height="8" rx="4"/></g><g font-family="Literata,Georgia,serif" font-size="15" font-weight="600"><rect x="44" y="88" width="104" height="26" rx="8" fill="currentColor" fill-opacity=".1"/><text x="54" y="106" fill="currentColor">f′(x) = 2x</text><rect x="296" y="88" width="104" height="26" rx="8" fill="currentColor" fill-opacity=".1"/><text x="306" y="106" fill="currentColor">f′(x) = 2x</text></g><path d="M206 101 C232 60 248 60 274 101" fill="none" stroke="url(#atr)" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/><circle cx="274" cy="101" r="4" fill="currentColor"/></svg></div></div>
+   <div class="lp-card half"><i data-ic="calc"></i><h3>Worked math, step by step</h3><p>Every step names the rule used and why, with a short summary you can say at the board. Generate a similar practice problem with new numbers.</p></div>
+   <div class="lp-card half"><i data-ic="mic"></i><h3>Oral defense practice</h3><p>Likely professor questions with model answers in your language and in simple Russian to say aloud, with audio so you can hear the pronunciation.</p></div>
    <div class="lp-card"><i data-ic="calendar"></i><h3>A timetable that balances every subject</h3><p>Add exam dates and daily study hours. StudyBridge spreads the work, giving more time to closer exams and weaker subjects.</p></div>
    <div class="lp-card"><i data-ic="cards"></i><h3>Quizzes, flashcards, cheat sheets</h3><p>Generated from your own lectures. Spot your weak concepts, then export flashcards to Anki or a print-ready study sheet.</p></div>
    <div class="lp-card"><i data-ic="book"></i><h3>Free research library</h3><p>Search 250 million academic papers, encyclopedia articles and textbooks from open sources, then save the best ones next to your notes.</p></div>
-   <div class="lp-card"><i data-ic="zap"></i><h3>Also in Telegram</h3><p>Send a lecture photo or a maths problem to the StudyBridge bot. Save any answer to your notes and get reminders before every exam.</p></div>
-   <div class="lp-card"><i data-ic="check"></i><h3>Private by design</h3><p>No ads and no tracking. Your study data belongs to your account, and you can export or delete it at any time.</p></div>
-   <div class="lp-card"><i data-ic="cloud"></i><h3>Pick up on any device</h3><p>Your lectures and progress sync to your account. Close the tab mid-lecture and continue exactly where you stopped.</p></div>
+   <div class="lp-card half"><i data-ic="check"></i><h3>Private by design</h3><p>No ads and no tracking. Your study data belongs to your account, and you can export or delete it at any time.</p></div>
+   <div class="lp-card xl ink"><i data-ic="zap"></i><h3>Also in Telegram</h3><p>Send a lecture photo or a maths problem to the StudyBridge bot. Save any answer to your notes and get a reminder before every exam.</p><div class="art" aria-hidden="true"><svg viewBox="0 0 480 220"><rect x="150" y="18" width="180" height="230" rx="28" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.14)"/><rect x="170" y="52" width="118" height="34" rx="14" fill="rgba(255,255,255,.08)"/><text x="182" y="74" font-size="13" fill="#cfe0da" font-family="Source Sans 3,system-ui">📷 Lecture 4.jpg</text><rect x="196" y="98" width="118" height="44" rx="14" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-opacity=".5"/><text x="206" y="117" font-size="12" fill="#fff" font-family="Source Sans 3,system-ui">Translated ✓</text><text x="206" y="133" font-size="12" fill="#cfe0da" font-family="Literata,Georgia,serif">∫ x dx = x²/2</text><rect x="170" y="154" width="130" height="34" rx="14" fill="rgba(255,255,255,.08)"/><text x="182" y="176" font-size="13" fill="#cfe0da" font-family="Source Sans 3,system-ui">⏰ Exam in 3 days</text><path d="M40 170 C80 120 110 110 150 120" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><path d="M28 176 l22 -8 -8 22 -3 -11z" fill="currentColor"/><path d="M330 90 C380 70 410 80 446 50" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" opacity=".7"/><circle cx="450" cy="46" r="6" fill="currentColor"/></svg></div></div>
+   <div class="lp-card half"><i data-ic="cloud"></i><h3>Pick up on any device</h3><p>Your lectures and progress sync to your account. Close the tab mid-lecture and continue exactly where you stopped.</p></div>
+  </div>
+ </section>
+
+ <section class="lp-story" id="how" aria-labelledby="how-h">
+  <div class="lp-wrap lp-story-in">
+   <div>
+    <span class="lp-kicker" style="text-align:left">How it works</span>
+    <h2 id="how-h" style="text-align:left;margin-bottom:var(--s5)">From a lecture you can't read to an exam you can pass</h2>
+    <ol class="lp-steps">
+     <li class="lp-step"><h3>Bring the lecture</h3><p>Paste it, upload a PDF or Word file, or photograph the slides.</p></li>
+     <li class="lp-step"><h3>Read it in your language</h3><p>Sentence by sentence, beside the original. Formulas never change.</p></li>
+     <li class="lp-step"><h3>Prove you know it</h3><p>Quizzes, flashcards and oral practice made from that lecture.</p></li>
+    </ol>
+   </div>
+   <div class="story-dev" aria-hidden="true">
+    <div class="story-bar"><i></i><i></i><i></i></div>
+    <div class="story-pane"><h4>Original · Russian</h4><p class="src">Производная функции <span class="story-f">f(x) = sin x</span> равна <span class="story-f">cos x</span>. Это следует из предела <span class="story-f">lim sin h / h = 1</span>.</p></div>
+    <div class="story-pane"><h4>Your language · English</h4><p>The derivative of <span class="story-f">f(x) = sin x</span> is <span class="story-f">cos x</span>. This follows from the limit <span class="story-f">lim sin h / h = 1</span>.</p></div>
+    <div class="story-pane"><h4>Quiz · question 1 of 5</h4><p>What is the derivative of <span class="story-f">sin x</span>?</p><div class="story-q"><span>−cos x</span><span class="ok">cos x ✓</span><span>sin x</span></div></div>
+   </div>
   </div>
  </section>
 
  <section class="lp-sec" id="pricing">
+  <span class="lp-kicker">Price</span>
   <h2>100% free for every student</h2>
   <p class="sub">No plans, no limits, no credit card. Every study tool is unlocked for everyone right now.</p>
   <div class="lp-grid lp-price">
@@ -199,6 +233,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
  </section>
 
  <section class="lp-sec lp-faq" id="faq">
+  <span class="lp-kicker">FAQ</span>
   <h2>Questions</h2>
   <details><summary>Is StudyBridge really free?</summary><p>Yes. Right now every feature is free and unlimited for every student, on the website and in Telegram. There are no plans, no trial and no card needed.</p></details>
   <details><summary>Which languages are supported?</summary><p>English, Russian, Chinese (Simplified), French, Spanish, Arabic and Portuguese, as source or target. Arabic is shown right-to-left.</p></details>
@@ -208,6 +243,7 @@ a.b{text-decoration:none}a.b.lg{padding:14px 26px;font-size:17px}a.b.go{backgrou
  </section>
 </div>
 <footer class="lp-foot">
+ <div class="lp-wrap"><p class="lp-foot-word" aria-hidden="true">StudyBridge</p></div>
  <div class="lp-wrap lp-foot-in"><span>© <span class="yr">2026</span> Adera Learning. All rights reserved.</span>
  <nav aria-label="Legal"><a href="/about">About</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="mailto:mosesadera777@gmail.com">Contact</a></nav></div>
 </footer>
@@ -263,7 +299,7 @@ function navOn(){document.querySelectorAll("#nav button").forEach(b=>{const on=b
 function render(){
  navOn();
  if(!location.hash&&location.pathname!==ROUTES[view])history.replaceState({v:view},"",ROUTES[view]);
- const m=$("#main");m.dataset.tgt=S.tgt;m.innerHTML=`<div class="stats" id="stats">${statsHTML()}</div>`;({dash:vDash,tr:vTr,as:vAs,ex:vEx,nt:vNt,sj:vSj})[view](m);scrollTo(0,0);mj(m);tipAll()}
+ const m=$("#main");m.dataset.tgt=S.tgt;m.dataset.view=view;m.innerHTML=`<div class="stats" id="stats">${statsHTML()}</div>`;({dash:vDash,tr:vTr,as:vAs,ex:vEx,nt:vNt,sj:vSj})[view](m);scrollTo(0,0);mj(m);tipAll()}
 function tabs(key,list,m){const d=document.createElement("div");d.className="tabs";d.innerHTML=list.map(t=>`<button class="${sub[key]===t[0]?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");d.onclick=e=>{if(e.target.dataset.t){sub[key]=e.target.dataset.t;render()}};m.append(d)}
 function head(m,t,s){m.insertAdjacentHTML("beforeend",`<h2>${t}</h2><p class="sub">${s}</p>`)}
 function card(m,html){const c=document.createElement("div");c.className="card";c.innerHTML=html;m.append(c);return c}
@@ -766,4 +802,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script src="/research.js"></script>
 <script>document.getElementById("skip").addEventListener("click",e=>{const t=document.body.dataset.screen==="landing"?$("#lp-main"):document.body.dataset.screen==="auth"?$("#auth input"):$("#main");if(t){e.preventDefault();t.focus()}})</script>
 <script src="/telegram-miniapp.js" defer></script>
+<script type="module" src="/js/motion.js"></script>
 </body></html>
