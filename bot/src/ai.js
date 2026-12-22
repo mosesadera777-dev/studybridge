@@ -80,11 +80,21 @@ export async function complete(env, { system, content, maxTokens = 2500 }) {
 
   if (provider === "workers" && env.AI) {
     const { content: userContent, hasImage } = toOpenAi(content);
-    const model = hasImage ? "@cf/meta/llama-3.2-11b-vision-instruct" : env.AI_MODEL || "@cf/mistralai/mistral-small-3.1-24b-instruct";
-    const res = await env.AI.run(model, {
-      messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content: userContent }],
-      max_tokens: maxTokens,
-    });
+    // Mistral Small 3.1 reads images too. (The Llama vision model needs a one-time Meta licence "agree"
+    // per account, and fails on every photo until then, so it is no longer the default.)
+    const model = (hasImage && env.AI_VISION_MODEL) || env.AI_MODEL || "@cf/mistralai/mistral-small-3.1-24b-instruct";
+    let res;
+    try {
+      res = await env.AI.run(model, {
+        messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content: userContent }],
+        max_tokens: maxTokens,
+      });
+    } catch (e) {
+      const m = String((e && e.message) || e);
+      if (/4006|daily free allocation|neurons/i.test(m)) throw new Error("AI_DAILY_LIMIT");
+      if (/5016|submit the prompt 'agree'/i.test(m)) console.error(`Workers AI model ${model} needs a licence acceptance in your Cloudflare account; set AI_VISION_MODEL/AI_MODEL to another model.`);
+      throw new Error(`AI error workers: ${m.slice(0, 300)}`);
+    }
     return res.response || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || "";
   }
 

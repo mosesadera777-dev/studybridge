@@ -10,6 +10,7 @@ binding = "AI"
 # Public values only. Secrets go in `npx wrangler secret put NAME` (see the list at the bottom).
 SUPABASE_URL = "https://cxaddfnoiopjkkllpjfy.supabase.co"
 WEB_APP_URL = "https://studybridge-6bd.pages.dev"
+# ALLOWED_ORIGINS = "https://studybridge.example.com"   # optional: more sites allowed to call the Mini App API (comma separated)
 AI_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 SHADOW_EMAIL_DOMAIN = "telegram.invalid"
 SUPPORT_CONTACT = ""                 # shown by /paysupport, for example "@yourname or you@example.com"

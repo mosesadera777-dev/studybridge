@@ -9,20 +9,30 @@ import { rateLimit, readJson } from "./security.js";
 
 const PATHS = new Set(["/api/telegram/auth", "/api/telegram/link"]);
 
-function corsHeaders(env) {
+// Origins allowed to call this API: WEB_APP_URL plus any in ALLOWED_ORIGINS (comma separated),
+// for example a custom domain or a Cloudflare Pages preview address.
+export function allowedOrigin(env, origin) {
+  const list = [env.WEB_APP_URL || "https://studybridge-6bd.pages.dev", ...String(env.ALLOWED_ORIGINS || "").split(",")]
+    .map((o) => o.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+  return origin && list.includes(origin) ? origin : list[0];
+}
+function corsHeaders(env, origin) {
   return {
-    "Access-Control-Allow-Origin": env.WEB_APP_URL || "https://studybridge-6bd.pages.dev",
+    "Access-Control-Allow-Origin": allowedOrigin(env, origin),
     "Access-Control-Allow-Headers": "content-type, authorization",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
 }
-const json = (obj, env, status = 200) =>
-  new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...corsHeaders(env) } });
+const jsonFor = (origin) => (obj, env, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...corsHeaders(env, origin) } });
 
 export async function handleApi(request, env) {
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(env) });
+  const origin = request.headers.get("origin") || "";
+  const json = jsonFor(origin);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(env, origin) });
   try {
     if (request.method !== "POST") throw new HttpError(405, "POST only");
     const path = new URL(request.url).pathname;

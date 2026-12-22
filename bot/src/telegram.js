@@ -17,20 +17,50 @@ export function splitText(text, max = MAX_MSG) {
   return out.length ? out : [""];
 }
 
+export class TelegramError extends Error {
+  /** @param {string} method @param {number} code @param {string} description */
+  constructor(method, code, description) {
+    super(`Telegram ${method} failed (${code}): ${description}`);
+    this.method = method;
+    this.code = code;
+    this.description = description;
+  }
+}
+
 export class Tg {
   constructor(token) {
     this.token = token;
   }
 
+  /**
+   * Calls a Bot API method. Retries once when Telegram says "Too Many Requests" (429, with retry_after)
+   * or the network fails, and gives up after 20 seconds. Errors carry Telegram's status and description
+   * (never the token), so the logs say exactly what went wrong.
+   * @param {string} method @param {any} [body]
+   */
   async call(method, body) {
-    const r = await fetch(`https://api.telegram.org/bot${this.token}/${method}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body || {}),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!d.ok) throw new Error(`Telegram ${method} failed: ${d.description || r.status}`);
-    return d.result;
+    for (let attempt = 0; ; attempt++) {
+      let r, d;
+      try {
+        r = await fetch(`https://api.telegram.org/bot${this.token}/${method}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body || {}),
+          signal: AbortSignal.timeout(20000),
+        });
+        d = await r.json().catch(() => ({}));
+      } catch (e) {
+        if (attempt === 0) continue; // one retry for a dropped connection or timeout
+        throw new TelegramError(method, 0, `network error: ${(e && e.message) || e}`);
+      }
+      if (d.ok) return d.result;
+      const retry = d.parameters && d.parameters.retry_after;
+      if (r.status === 429 && attempt === 0 && retry && retry <= 10) {
+        await new Promise((ok) => setTimeout(ok, retry * 1000));
+        continue;
+      }
+      throw new TelegramError(method, d.error_code || r.status, d.description || r.statusText || "unknown error");
+    }
   }
 
   // Sends long text as several messages. `extra` (for example a keyboard) goes on the last one.
@@ -42,7 +72,7 @@ export class Tg {
       res = await this.call("sendMessage", {
         chat_id: chatId,
         text: parts[i] || "…",
-        disable_web_page_preview: true,
+        link_preview_options: { is_disabled: true },
         ...(last ? extra : {}),
       });
     }
@@ -69,14 +99,20 @@ export class Tg {
   }
 
   sendPoll(chatId, p) {
+    // Telegram rejects empty options, more than 10 options, and a correct index outside the list.
+    const options = p.options.map((o) => String(o ?? "").trim().slice(0, 100)).filter(Boolean).slice(0, 10);
+    const correct = Number(p.correct);
+    if (options.length < 2 || !Number.isInteger(correct) || correct < 0 || correct >= options.length) {
+      return Promise.reject(new Error("BAD_QUIZ"));
+    }
     return this.call("sendPoll", {
       chat_id: chatId,
-      question: p.question.slice(0, 300),
-      options: p.options.map((o) => ({ text: String(o).slice(0, 100) })),
+      question: String(p.question).trim().slice(0, 300),
+      options: options.map((text) => ({ text })),
       type: "quiz",
       is_anonymous: false,
-      correct_option_id: p.correct,
-      ...(p.explanation ? { explanation: p.explanation.slice(0, 200) } : {}),
+      correct_option_id: correct,
+      ...(p.explanation ? { explanation: String(p.explanation).slice(0, 200) } : {}),
     });
   }
 
@@ -88,9 +124,9 @@ export class Tg {
     if (title) f.set("title", title.slice(0, 60));
     if (caption) f.set("caption", caption.slice(0, 200));
     f.set("audio", new Blob([bytes], { type: "audio/mpeg" }), "pronunciation.mp3");
-    const r = await fetch(`https://api.telegram.org/bot${this.token}/sendAudio`, { method: "POST", body: f });
+    const r = await fetch(`https://api.telegram.org/bot${this.token}/sendAudio`, { method: "POST", body: f, signal: AbortSignal.timeout(30000) });
     const d = await r.json().catch(() => ({}));
-    if (!d.ok) throw new Error(`Telegram sendAudio failed: ${d.description || r.status}`);
+    if (!d.ok) throw new TelegramError("sendAudio", d.error_code || r.status, d.description || "unknown error");
     return d.result;
   }
 
@@ -98,7 +134,7 @@ export class Tg {
     const info = await this.call("getFile", { file_id: fileId });
     if (!info.file_path) throw new Error("Telegram gave no file path (the file may be over 20 MB).");
     if (info.file_size && info.file_size > maxBytes) throw new Error("FILE_TOO_BIG");
-    const r = await fetch(`https://api.telegram.org/file/bot${this.token}/${info.file_path}`);
+    const r = await fetch(`https://api.telegram.org/file/bot${this.token}/${info.file_path}`, { signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error("Could not download the file from Telegram.");
     const buf = await r.arrayBuffer();
     if (buf.byteLength > maxBytes) throw new Error("FILE_TOO_BIG");

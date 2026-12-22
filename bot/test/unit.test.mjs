@@ -133,3 +133,35 @@ test("command menu is valid for setMyCommands", () => {
     assert.ok(d.length >= 3 && d.length <= 256);
   }
 });
+
+test("sendPoll refuses a quiz Telegram would reject, before calling Telegram", async () => {
+  const { Tg } = await import("../src/telegram.js");
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, init) => { calls.push(JSON.parse(init.body)); return new Response(JSON.stringify({ ok: true, result: {} })); };
+  try {
+    const t = new Tg("1:x");
+    await assert.rejects(t.sendPoll(1, { question: "Q", options: ["a", ""], correct: 0 }), /BAD_QUIZ/);
+    await assert.rejects(t.sendPoll(1, { question: "Q", options: ["a", "b"], correct: 5 }), /BAD_QUIZ/);
+    await t.sendPoll(1, { question: "Q", options: [" a ", "b", "", "c"], correct: "1" });
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].options.map((o) => o.text), ["a", "b", "c"]);
+    assert.equal(calls[0].correct_option_id, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("Workers AI: images use the main model, daily limit becomes a clear error", async () => {
+  const { complete } = await import("../src/ai.js");
+  const runs = [];
+  const env = { AI: { run: async (model, input) => { runs.push({ model, input }); return { response: "ok" }; } } };
+  const img = [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAAA" } }, { type: "text", text: "read" }];
+  assert.equal(await complete(env, { system: "s", content: img }), "ok");
+  assert.equal(runs[0].model, "@cf/mistralai/mistral-small-3.1-24b-instruct");
+  assert.ok(JSON.stringify(runs[0].input).includes("data:image/jpeg;base64,AAAA"));
+  const capped = { AI: { run: async () => { throw new Error("4006: you have used up your daily free allocation of 10,000 neurons"); } } };
+  await assert.rejects(complete(capped, { system: "s", content: "hi" }), /AI_DAILY_LIMIT/);
+  const { friendly } = await import("../src/handlers.js");
+  assert.match(friendly(new Error("AI_DAILY_LIMIT")), /free AI allowance/);
+});

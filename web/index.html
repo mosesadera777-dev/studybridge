@@ -237,7 +237,8 @@ async function prep(f){try{const bm=await createImageBitmap(f),s=Math.min(1,1600
 async function api(body){
  const hd={"Content-Type":"application/json"};
  if(sb){const s=(await sb.auth.getSession()).data.session;if(s)hd.Authorization="Bearer "+s.access_token}
- let r,d;try{r=await fetch(API,{method:"POST",headers:hd,body:JSON.stringify(body)});d=await r.json()}catch(e){throw Error("Could not reach the AI service. Check your connection and that you opened the main site address.")}
+ let r,d;try{r=await fetch(API,{method:"POST",headers:hd,body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(120000):undefined})}catch(e){throw Error(e&&e.name==="TimeoutError"?"The AI took too long to answer. Please try again with a shorter text.":navigator.onLine===false?"You are offline. Check your connection and try again.":"Could not reach the AI service. Check your connection and try again.")}
+ try{d=await r.json()}catch(e){console.error("AI relay returned non-JSON",r.status);throw Error(r.status>=500?"The AI service had a problem ("+r.status+"). Please try again in a minute.":"The AI service sent an unexpected answer ("+r.status+").")}
  if(r.status===401){if(sb)sb.auth.signOut();throw Error("Your session expired. Please sign in again.")}
  if(r.status===402||r.status===429)throw Error("The AI service is busy right now. Please try again in a minute.");
  if(!r.ok||d.error)throw Error(d.error||"AI error");return d}
@@ -257,7 +258,7 @@ async function ai(p,o={}){const t=await callAI(sysP()+p,false,o.images&&o.images
 async function aiJ(p,o={}){const t=await callAI(sysP()+p+JSON_NOTE,true,o.images&&o.images[0],{kind:o.kind,lecture:o.lecture});try{return JSON.parse(t.trim().replace(/^```(?:json)?|```$/g,"").trim())}catch(e){throw Error("The AI returned a malformed answer. Please press the button again.")}}
 function need(){if(!mat()){alert("Add a lecture in Translate & Learn first.");return false}return true}
 async function run(btn,out,fn){if(busy)return;busy=true;const t=btn.textContent;btn.disabled=true;btn.textContent="Working…";btn.setAttribute("aria-busy","true");out.classList.remove("err");out.classList.add("busy");out.setAttribute("aria-live","polite");try{await fn();mj($("#main"))}catch(e){out.classList.add("err");out.textContent=e.message||e.code||"Something went wrong. Try again."}busy=false;out.classList.remove("busy");btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent=t}
-function saveFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
+function saveFile(name,blob){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function navOn(){document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 function render(){
  navOn();

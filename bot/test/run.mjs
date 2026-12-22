@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c, name) => { if (c) pass++; else { fail++; console.log("  FAIL:", name); } };
 
 // ---------- fake backends ----------
-const TOKEN = "123456:TESTTOKEN", SECRET = "whsec_test";
+const TOKEN = "123456:AAHtest_token_value_abcdefghijklmnopq", SECRET = "whsec_test_secret_123";
 const db = { links: [], ents: [], lec: [], tool: [], pay: [], users: [], inbox: [], state: [] };
 let extCalls = [];
 let tgCalls = [], aiCalls = [], uid = 0;
@@ -26,6 +26,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (url.includes("api.telegram.org/bot")) {
     const method = url.split("/").pop();
     tgCalls.push({ method, body });
+    if (globalThis.TG_429 && method === "sendMessage") { globalThis.TG_429 = false; return J({ ok: false, error_code: 429, description: "Too Many Requests: retry after 1", parameters: { retry_after: 1 } }, 429); }
     if (method === "getFile") return J({ ok: true, result: { file_path: "docs/x", file_size: 100 } });
     return J({ ok: true, result: { message_id: 1 } });
   }
@@ -59,6 +60,12 @@ globalThis.fetch = async (url, init = {}) => {
   if (p === "/auth/v1/admin/generate_link") return J({ hashed_token: "HASH_" + body.email });
   if (p === "/auth/v1/user") { const t = (init.headers.Authorization || "").replace("Bearer ", ""); const x = db.users.find((u2) => "tok_" + u2.id === t); return x ? J(x) : J({ msg: "bad" }, 401); }
   if (p === "/rest/v1/telegram_links") {
+    // simulate a database where the v1.1 migration was never run
+    if (globalThis.OLD_SCHEMA) {
+      const sel = q.get("select") || "", keys = body ? Object.keys(body) : [];
+      const missing = ["last_output", "last_output_title", "last_output_kind", "last_output_url", "alerts", "last_alert_on"].find((c) => keys.includes(c) || sel.split(",").includes(c));
+      if (missing) return J({ code: "PGRST204", message: `Could not find the '${missing}' column of 'telegram_links' in the schema cache` }, 400);
+    }
     if (m === "GET") {
       if (q.get("alerts")) return J(db.links.filter((l) => l.alerts && l.user_id));
       if (q.get("telegram_id")) return J(db.links.filter((l) => String(l.telegram_id) === eq("telegram_id")));
@@ -67,10 +74,12 @@ globalThis.fetch = async (url, init = {}) => {
     if (m === "POST") { let l = db.links.find((x) => x.telegram_id === body.telegram_id); if (!l) { l = { native_lang: "en", target_lang: "ru", pending: null, last_material: null }; db.links.push(l); } Object.assign(l, body); return J([l]); }
     if (m === "PATCH") { const l = db.links.find((x) => String(x.telegram_id) === eq("telegram_id")); Object.assign(l, body); return J([l]); }
   }
+  if (p === "/rest/v1/study_inbox" && m === "GET") return globalThis.OLD_SCHEMA ? J({ code: "PGRST205", message: "Could not find the table 'public.study_inbox' in the schema cache" }, 404) : J([]);
   if (p === "/rest/v1/study_inbox") {
     if (m === "POST") { db.inbox.push({ ...body }); return J(null, 201); }
     if (m === "PATCH") { db.inbox.filter((x) => x.user_id === decodeURIComponent(eq("user_id"))).forEach((x) => (x.user_id = body.user_id)); return J(null, 204); }
   }
+  if (p === "/rest/v1/user_state" && q.get("select") === "user_id") return J([]);
   if (p === "/rest/v1/user_state") {
     const one = eq("user_id");
     if (one && !one.startsWith("in.")) return J(db.state.filter((r) => r.user_id === decodeURIComponent(one)).map((r) => ({ items: r.data.items })));
@@ -293,6 +302,34 @@ _resetRateLimits();
   ok(nf.status === 404, "unknown API path is 404");
   const noInit = await api("/api/telegram/auth", { initData: 5 });
   ok(noInit.status === 400, "API validates initData type");
+}
+
+// ---------- 12b. v1.2 reliability ----------
+{
+  _resetRateLimits();
+  // a database without the v1.1 columns: answers are still delivered
+  globalThis.OLD_SCHEMA = true; reset();
+  const G = U(4004);
+  await say(G, LONG(77));
+  ok(sent(/TRANSLATED TEXT/).length === 1 && sent(/Something went wrong|being set up/).length === 0, "old database schema: lecture translation still delivered");
+  reset(); await say(G, "/papers transformers");
+  ok(sent(/Attention Is All You Need/).length === 1, "old database schema: /papers still answers");
+  const h = await worker.fetch(new Request("https://b/health?deep=1"), env, ctx); const hd = await h.json();
+  ok(hd.ok === false && hd.problems.some((x) => /v1.1 columns/.test(x)) && hd.problems.some((x) => /study_inbox/.test(x)) && hd.problems.every((x) => !x.includes(TOKEN)), "deep health names the missing migration");
+  globalThis.OLD_SCHEMA = false;
+  const h2 = await worker.fetch(new Request("https://b/health?deep=1"), env, ctx); const hd2 = await h2.json();
+  ok(hd2.ok === true && hd2.database === "ok", "deep health ok when the schema is complete");
+  const hb = await worker.fetch(new Request("https://b/health"), { ...env, TELEGRAM_WEBHOOK_SECRET: "short" }, ctx); const hbd = await hb.json();
+  ok(hbd.problems.some((x) => /TELEGRAM_WEBHOOK_SECRET must be/.test(x)), "health flags a webhook secret Telegram would reject");
+  // Telegram 429: retried once, message still arrives
+  globalThis.TG_429 = true; reset();
+  await say(G, "/help");
+  ok(sent(/StudyBridge commands/).length === 2, "Telegram 429 is retried after retry_after (first try refused, second delivered)");
+  // CORS: an extra allowed origin is reflected, an unknown one is not
+  const envO = { ...env, ALLOWED_ORIGINS: "https://study.example.com" };
+  const pre1 = await worker.fetch(new Request("https://b/api/telegram/auth", { method: "OPTIONS", headers: { origin: "https://study.example.com" } }), envO, ctx);
+  const pre2 = await worker.fetch(new Request("https://b/api/telegram/auth", { method: "OPTIONS", headers: { origin: "https://evil.example" } }), envO, ctx);
+  ok(pre1.headers.get("access-control-allow-origin") === "https://study.example.com" && pre2.headers.get("access-control-allow-origin") === "https://studybridge-6bd.pages.dev", "CORS allows only configured origins");
 }
 
 // ---------- 13. docx parser ----------
