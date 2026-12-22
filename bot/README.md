@@ -91,7 +91,7 @@ your Worker address and `"last_error_message": null`.
 
 ### D1. The bot does not answer? Run the doctor
 ```
-TELEGRAM_BOT_TOKEN="..." WORKER_URL="https://studybridge-bot.mosesadera777.workers.dev" npm run doctor
+npm run doctor   # paste the token when asked (it is not shown or saved in your shell history)
 ```
 It changes nothing. It checks the token, where Telegram sends updates and the last delivery error, and the Worker's
 health report, then prints each problem with its fix. The usual causes:

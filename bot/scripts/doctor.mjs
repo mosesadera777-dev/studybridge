@@ -1,15 +1,36 @@
 #!/usr/bin/env node
 // Finds out why the bot is not answering. Run it on your computer:
 //
-//   TELEGRAM_BOT_TOKEN="123:ABC" WORKER_URL="https://studybridge-bot.<you>.workers.dev" npm run doctor
+//   npm run doctor            (asks for the token without showing it)
+//   WORKER_URL=https://studybridge-bot.<you>.workers.dev npm run doctor   (for another Worker)
 //
 // It checks, in order: the token (getMe), where Telegram sends updates (getWebhookInfo) and the last
 // delivery error, and the Worker's own health report (secrets, AI provider, queue, database tables).
 // It changes nothing. It prints each problem with the command that fixes it.
 
-const { TELEGRAM_BOT_TOKEN: token, WORKER_URL: workerRaw } = process.env;
-if (!token || !workerRaw) {
-  console.error("Set TELEGRAM_BOT_TOKEN and WORKER_URL, for example:\n  TELEGRAM_BOT_TOKEN=123:ABC WORKER_URL=https://studybridge-bot.you.workers.dev npm run doctor");
+import { createInterface } from "node:readline";
+
+// Asks for the token without echoing it, so it never lands in the shell history or on screen.
+function askHidden(q) {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    rl._writeToOutput = (s) => { if (s.startsWith(q)) process.stdout.write(s); };
+    rl.question(q, (a) => { rl.close(); process.stdout.write("\n"); resolve(a); });
+  });
+}
+
+let token = process.env.TELEGRAM_BOT_TOKEN || "";
+if (!token && process.stdin.isTTY) token = await askHidden("Paste the bot token from @BotFather (hidden), then Enter: ");
+// Pasted tokens often carry quotes, spaces or a line break.
+token = token.trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
+const workerRaw = process.env.WORKER_URL || "https://studybridge-bot.mosesadera777.workers.dev";
+if (!token) {
+  console.error("No token given. Run `npm run doctor` and paste the token when asked.");
+  process.exit(1);
+}
+if (!/^\d{5,}:[A-Za-z0-9_-]{30,}$/.test(token)) {
+  console.error(`That does not look like a bot token (got ${token.length} characters). A token looks like 1234567890:AA... :`);
+  console.error("digits, a colon, then about 35 letters, digits, - or _. In @BotFather: /mybots -> your bot -> API Token, and copy it whole.");
   process.exit(1);
 }
 const worker = workerRaw.replace(/\/$/, "");
@@ -25,7 +46,8 @@ async function tg(method) {
 console.log("1/3 Bot token");
 const me = await tg("getMe").catch((e) => ({ ok: false, description: e.message }));
 if (!me.ok) {
-  bad(`Telegram rejected the token: ${me.description}`, "copy the token again from @BotFather, then: npx wrangler secret put TELEGRAM_BOT_TOKEN");
+  const why = /Unauthorized/i.test(me.description || "") ? " (this token was revoked or belongs to no bot)" : /Not Found/i.test(me.description || "") ? " (the token is incomplete or mistyped)" : "";
+  bad(`Telegram rejected the token: ${me.description}${why}`, "copy the current token from @BotFather (/mybots -> your bot -> API Token), then: npx wrangler secret put TELEGRAM_BOT_TOKEN");
 } else ok(`token works for @${me.result.username}`);
 
 console.log("2/3 Webhook");
